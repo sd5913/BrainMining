@@ -4,12 +4,12 @@
 
 ## 直接试玩
 
-双击 `Play_Main.cmd` 或 `Play_FullJourney.cmd`。现在默认以 1600×900 窗口运行，使用 Balanced 档：全局光照、反射、阴影为 High，其余画质沿用原设置。保留 Lumen 和硬件光追，不改变矿点、挖掘深度或碎晶密度。
+双击 `Scripts/Launchers/Play_Main.cmd` 或 `Scripts/Launchers/Play_FullJourney.cmd`。现在默认以 1600×900 窗口运行，使用 Balanced 档：全局光照、反射、阴影为 High，其余画质沿用原设置。保留 Lumen 和硬件光追，不改变矿点、挖掘深度或碎晶密度。
 
 ```powershell
-.\Play_Main.cmd -Quality Epic
-.\Play_Main.cmd -Quality Balanced -Width 1920 -Height 1080
-.\Play_Main.cmd -Profile
+.\Scripts\Launchers\Play_Main.cmd -Quality Epic
+.\Scripts\Launchers\Play_Main.cmd -Quality Balanced -Width 1920 -Height 1080
+.\Scripts\Launchers\Play_Main.cmd -Profile
 ```
 
 `-Quality Epic` 恢复这三组的原 Epic 档。`-Editor` 不覆盖编辑器画质，未显式指定 `-Experience` 时打开轻量 Entry 地图。`-Profile` 运行 1800 帧后自动退出，CSV 写入 `Saved/Profiling/CSV`；为降低机器负载，新入口保留 60 FPS 上限、关闭垂直同步，并设置 180 秒超时保护。CPU/GPU 性能比较应在相同分辨率、位置、朝向和限帧条件下进行，排除启动和首次材质准备。下文不限帧数据来自此前版本，不应直接与新入口的限帧结果比较。启动保护与低配选项见 [启动与内存优化](StartupMemory.md)。

@@ -4,7 +4,7 @@
 
 ## 试玩
 
-双击项目根目录 `Play_CellUniverse_Demo.cmd`，或在 UE Content Browser 打开 `Content/CellUniverse/Maps/Lvl_CellUniverse_Demo` 后 Play。
+双击项目根目录 `Scripts/Launchers/Play_CellUniverse_Demo.cmd`，或在 UE Content Browser 打开 `Content/CellUniverse/Maps/Lvl_CellUniverse_Demo` 后 Play。
 启动器默认使用 `C:\UE_5.8`；其他电脑可设置环境变量 `UE_EDITOR` 指向自己的 `UnrealEditor.exe`。
 源码更新后先构建 `BrainMiningEditor / Win64 / Development`。没有修改项目默认启动地图。
 

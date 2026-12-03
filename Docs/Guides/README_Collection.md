@@ -4,13 +4,13 @@
 
 玩家根据土面线索挖开通道，发现藏品，瞄准后按 E 收集，再在图鉴中旋转检视三维模型。系统复用项目已有第一人称角色、挖掘和飞行，已接入正式 MainGame，并保留独立测试 Level。
 
-正式关卡入口：`Play_MainGame.cmd`（`/Game/MainGame/Maps/Lvl_MainGame`），E 拾取、I 图鉴。12 类收集物按三段通路布置，彩带复用电视后的舞台；布置、合并与验证见 `Docs/MainGameCollections.md`。
+正式关卡入口：`Scripts/Launchers/Play_MainGame.cmd`（`/Game/MainGame/Maps/Lvl_MainGame`），E 拾取、I 图鉴。12 类收集物按三段通路布置，彩带复用电视后的舞台；布置、合并与验证见 `Docs/MainGameCollections.md`。
 
 首次接手建议按顺序阅读：**快速开始 → 当前规则 → 代码导航 → 实现细节 → 验证与接手约定**。本文件是收集玩法唯一的 README，统一维护当前规则、演示操作、版本差异和实现说明。
 
 ## 新增 8 类藏品：V0.5 测试房间
 
-继续打开 `/Game/CollectionPrototype/Maps/Lvl_Collection_V03`，或双击 `Play_Collection_V03.cmd`。Play 后原四区和教学试管架仍在；从出生区朝右（+Y）穿过侧墙开口，进入新展区。新展区共 8 件，整个场景 **13 件、12 类**。Tab 图鉴底部箭头翻页，每页 4 类；E 拾取，R 重置整个测试场。正式布置位于 MainGame；旧 FullJourney 不在本轮布置范围内。
+继续打开 `/Game/CollectionPrototype/Maps/Lvl_Collection_V03`，或双击 `Scripts/Launchers/Play_Collection_V03.cmd`。Play 后原四区和教学试管架仍在；从出生区朝右（+Y）穿过侧墙开口，进入新展区。新展区共 8 件，整个场景 **13 件、12 类**。Tab 图鉴底部箭头翻页，每页 4 类；E 拾取，R 重置整个测试场。正式布置位于 MainGame；旧 FullJourney 不在本轮布置范围内。
 
 | ItemId | 藏品 | 布置与线索 |
 | --- | --- | --- |
@@ -41,7 +41,7 @@
 
 1. 按[项目 README](../../README.md)准备 UE **5.8.2**、C++ 工具链与 Git LFS，编译 `BrainMiningEditor / Win64 / Development`。
 2. 在编辑器打开 `/Game/CollectionPrototype/Maps/Lvl_Collection_V03`，点击 Play。关卡已指定 `MiningCollectionGameMode`。
-3. 本机也可双击 [Play_Collection_V03.cmd](../../Play_Collection_V03.cmd)。启动器默认引擎路径为 `C:\UE_5.8`；其他机器需修改启动器，或使用下文可配置命令。
+3. 本机也可双击 [Play_Collection_V03.cmd](../../Scripts/Launchers/Play_Collection_V03.cmd)。启动器默认引擎路径为 `C:\UE_5.8`；其他机器需修改启动器，或使用下文可配置命令。
 4. 先拿左侧台座上的教学试管架，确认 E 收集、Tab 图鉴和鼠标拖动；再体验原四个挖掘区和右侧新展区。
 
 | 输入 | 行为 |
@@ -60,7 +60,7 @@
 
 ### 天堂马桶独立关卡（2026-10-14）
 
-双击根目录 `Play_HeavenToilet.cmd`，或在编辑器打开
+双击根目录 `Scripts/Launchers/Play_HeavenToilet.cmd`，或在编辑器打开
 `/Game/CollectionPrototype/HeavenToilet/Maps/Lvl_HeavenToilet` 后 Play。
 该关卡只包含天堂马桶：外露水管 → 三层真实可挖土体 → 带入口的半球大厅 → 中央马桶。
 当前半球内径 **2640 cm、高 1320 cm**，为首次独立版线性尺寸的 60%；原 V03 的小洞室及合集地图不变。

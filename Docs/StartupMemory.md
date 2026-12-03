@@ -11,16 +11,16 @@
 ## 启动入口
 
 ```powershell
-.\Play_Main.cmd
-.\Play_Main.cmd -Quality Low
-.\Play_Main.cmd -TraceStartup
-.\Play_Main.cmd -Profile
-.\Play_Main.cmd -Editor
-.\Play_Main.cmd -Editor -Experience Campaign
-.\Play_Main.cmd -PackagedRoot E:\Builds\BrainMiningWindows -Quality Low
+.\Scripts\Launchers\Play_Main.cmd
+.\Scripts\Launchers\Play_Main.cmd -Quality Low
+.\Scripts\Launchers\Play_Main.cmd -TraceStartup
+.\Scripts\Launchers\Play_Main.cmd -Profile
+.\Scripts\Launchers\Play_Main.cmd -Editor
+.\Scripts\Launchers\Play_Main.cmd -Editor -Experience Campaign
+.\Scripts\Launchers\Play_Main.cmd -PackagedRoot E:\Builds\BrainMiningWindows -Quality Low
 ```
 
-- 双击项目、`Play_Main.cmd`、`Play_FullJourney.cmd` 和 `Play_Main.cmd -Editor` 均默认打开 FullJourney。此前改为 Entry 的编辑器入口已经恢复。
+- 双击`Scripts/Launchers/Play_Main.cmd`、`Scripts/Launchers/Play_FullJourney.cmd` 和 `Scripts/Launchers/Play_Main.cmd -Editor` 默认打开 FullJourney。直接打开项目使用 MainGame。
 - 游戏入口默认限制 60 FPS。Low 将全局光照、反射、阴影、纹理、特效和后处理设为 Medium，并使用 75% 屏幕比例；这是可选画质档，需要后续视觉验收。
 - 编辑器入口先检查本地模块是否存在及源文件是否比模块更新，避免误用旧 DLL。时间戳检查是保守提示，不是二进制内容校验。
 - PackagedRoot 必须指向已完成的 Windows 包根目录，其中包含 `BrainMining/Binaries/Win64`。入口只运行指定的包，不会替用户打包，也不验证旧包包含本轮代码。

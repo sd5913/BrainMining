@@ -2,7 +2,7 @@
 
 布置配置：`Config/MainGameCollections.json`。生成脚本：`Scripts/apply_main_game_collections.py`。
 
-正式地图为 `Content/MainGame/Maps/Lvl_MainGame.umap`，启动入口为 `Play_MainGame.cmd`。收集物使用正式地图内的一份统一配置与库存，电视舞台继续提供第 12 类彩带。办公房、盲人通路和天堂马桶的源地图保持独立。
+正式地图为 `Content/MainGame/Maps/Lvl_MainGame.umap`，启动入口为 `Scripts/Launchers/Play_MainGame.cmd`。收集物使用正式地图内的一份统一配置与库存，电视舞台继续提供第 12 类彩带。办公房、盲人通路和天堂马桶的源地图保持独立。
 
 2026-10-18 已基于同事最新地形完成正式合入，并直接在 `/Game/MainGame/Maps/Lvl_MainGame` 通过 83 项带渲染 PIE 检查，含全部 12 类 E 键拾取。此次验证中的五份地图文件均未被运行测试修改。磁带验证从椅子正面进行，与最终直立朝向一致。
 
@@ -29,7 +29,7 @@
 & Scripts/Run_MainGameCollectionScript.ps1 -Script verify_main_game_collections.py -Render
 ```
 
-正式关卡双击 `Play_MainGame.cmd`；旧预览入口为 `Play_MainGame_CollectionsPreview.cmd`。按 E 拾取、I 打开图鉴、M 查看路线。Ctrl+F10 打开开发者区域跳转；GM 窗口中的“跳过当前玩法房间”可跳过办公室、盲人通路等房间，不能跳过矿道本身。
+正式关卡双击 `Scripts/Launchers/Play_MainGame.cmd`；旧预览入口为 `Scripts/Launchers/Play_MainGame_CollectionsPreview.cmd`。按 E 拾取、I 打开图鉴、M 查看路线。Ctrl+F10 打开开发者区域跳转；GM 窗口中的“跳过当前玩法房间”可跳过办公室、盲人通路等房间，不能跳过矿道本身。
 
 上面的生成、合入命令只用于尚未包含收集物的正式地图。正式合入后不要再次烘焙同一份地形；生成脚本会在改动预览前检查并拒绝重复布置。反馈修正后的日常复测使用 `Scripts/Run_CollectionFeedbackChecks.ps1 -Mode Render`，读取更新后的位置报告并验证正式 MainGame。
 

@@ -9,7 +9,7 @@
 - 已下载、处理并导入 33 个 SoundWave，位于 `/Game/Audio/Pilot`；导入报告为 `Saved/AudioPilotImport.json`。
 - 所有源 WAV 为 48 kHz / 16-bit PCM，32 个单声道音效、1 个双声道音乐；独立文件无数字削波。音乐处理后的时长约 123.62 秒。
 - 角色组件、挖掘事件、升级界面反馈和打包目录设置已经写入源代码。
-- 2026-10-16 可用内存恢复后，使用 `Build_Safe.ps1` 完成 Editor Development 编译；首轮 22 个步骤成功，地图名称修正及运行时测试补充后的增量构建 5 个步骤成功。当前二进制已包含本轮音频组件，可以通过现有 `Play_Main.cmd` 开始试听。
+- 2026-10-16 可用内存恢复后，使用 `Build_Safe.ps1` 完成 Editor Development 编译；首轮 22 个步骤成功，地图名称修正及运行时测试补充后的增量构建 5 个步骤成功。当前二进制已包含本轮音频组件，可以通过现有 `Scripts/Launchers/Play_Main.cmd` 开始试听。
 - 4 项自动化测试全部通过，0 失败、0 警告、0 未运行，报告：`Saved/Automation/AudioPilot/index.json`。覆盖有效接触与同步破碎顺序、异步最终切割提交/取消/重置、33 个资源的加载/声道/循环标记/时长、游戏实际 Blueprint 角色继承音频组件、矿区/办公室/结局切换、音频关闭、失去角色控制及组件退出清理。
 - 测试在 Entry 空地图及小型测试世界中使用 `-nullrhi -nosound` 执行，验证资源与运行逻辑，不代表已完成真实扬声器输出、全流程画面同步或听感验收。未进行完整地图压力测试或打包。
 - 首次自动化启动因额外的 `-NoShaderCompile` 参数在执行用例前触发引擎初始化崩溃；移除该参数后测试正常完成。安全测试入口已修正，并检查报告更新时间，避免把旧报告误报为本次成功。
@@ -43,7 +43,7 @@
 1. 保存并关闭 UE 编辑器，释放内存至至少 6 GB 空闲。
 2. 在项目根目录运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Scripts/Build_Safe.ps1`。
 3. 如需重复验证，构建成功后运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File Scripts/AudioPilot_Safe.ps1 -Mode Test`。仅加载 Entry 空地图及小型测试世界，测试资产、同步挖掘事件、异步提交与取消、音乐区域切换和清理，报告在 `Saved/Automation/AudioPilot`。本次构建与这 4 项测试已经完成。
-4. 从项目已有 `Play_Main.cmd` 进入主流程。先听第一矿区的行走、连续三击、矿物入账，再按住/松开 Tab，购买升级，走进办公室检查音乐淡出。
+4. 从项目已有 `Scripts/Launchers/Play_Main.cmd` 进入主流程。先听第一矿区的行走、连续三击、矿物入账，再按住/松开 Tab，购买升级，走进办公室检查音乐淡出。
 5. 重点听：持续挖矿是否刺耳、轻重击是否分明、破碎是否与画面同步、金币是否过密、离开矿区后音乐是否停下、音乐循环处是否自然。
 
 开发控制台可使用：

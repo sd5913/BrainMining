@@ -56,7 +56,7 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 | Team discussions, decisions and next steps | [Discussion records on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/FHx0wPaVmifEWrkAeKOccrf5nKd) · [PDF copy](Discussion%20Records.pdf) |
 | Art and programming requirements | [Requirement list on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/S0olwMfsOiG6a4kFvcjc5ub6nGh) · [Excel copy](Requirement%20List.xlsx) |
 | What players experienced and what changed | [Playtest and Feedback](Playtest-and-Feedback.md) includes in-person observations, player reviews, screenshots and English translations. |
-| Gameplay implementation and audio credits | [MainGame guide](Docs/Guides/README_MainGame.md) · [Technical index](PROJECT_INDEX.md) · [Audio sources and licences](Docs/MainGameAudioResources.md) |
+| Gameplay implementation and audio credits | [MainGame guide](Docs/Guides/README_MainGame.md) · [Technical index](Docs/PROJECT_INDEX.md) · [Audio sources and licences](Docs/MainGameAudioResources.md) |
 
 If Feishu asks for a passcode, the PDF and Excel copies open directly from this repository.
 
@@ -80,7 +80,7 @@ Close Unreal Editor and set the engine path below to your local installation. Bu
 $env:UE_ENGINE_ROOT = 'C:\UE_5.8'
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Scripts\Build_Safe.ps1 -EngineRoot $env:UE_ENGINE_ROOT
 if ($LASTEXITCODE -ne 0) { throw 'BrainMiningEditor build failed.' }
-.\Play_MainGame.cmd
+.\Scripts\Launchers\Play_MainGame.cmd
 ```
 
 The course build starts in `/Game/MainGame/Maps/Lvl_MainGame`. To play inside the editor, open `BrainMining.uproject` after compiling, load that map and click **Play**. Allow extra time and disk space on the first launch for shaders and derived data. [Level and prototype guides](Docs/Guides/) · [Startup and memory notes](Docs/StartupMemory.md)

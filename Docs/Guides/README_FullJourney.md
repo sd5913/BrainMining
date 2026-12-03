@@ -1,6 +1,6 @@
 # 全流程试玩关卡（连续版）
 
-入口：`/Game/Campaign/Maps/Lvl_FullJourney`。双击 `Play_FullJourney.cmd` 或 `Play_Main.cmd`；编辑器默认也打开这张图。源码更新后编译 `BrainMiningEditor / Win64 / Development`。
+入口：`/Game/Campaign/Maps/Lvl_FullJourney`。双击 `Scripts/Launchers/Play_FullJourney.cmd` 或 `Scripts/Launchers/Play_Main.cmd`；编辑器默认也打开这张图。源码更新后编译 `BrainMiningEditor / Win64 / Development`。
 
 当前成品采用固定预制布局：所有玩家每次开局的宝石位置、价值与碎晶坐标完全相同。布点工具只在编辑阶段运行并保存进地图；游戏启动仅加载这些坐标，挖掘时只移除失去岩层支撑的碎晶。下方历史记录中的“随机”指离线布点工具，不是每次开局重新随机。
 

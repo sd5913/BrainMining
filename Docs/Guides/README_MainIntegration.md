@@ -1,6 +1,6 @@
 # main 六区体验整合
 
-2026-10-11，Asia/Shanghai。默认地图：/Game/Showcase/Maps/Lvl_MainExperiences。双击 Play_Main.cmd，或执行 Scripts/Play_Main.ps1；进入编辑器可加 -Editor。源码变动后先编译 BrainMiningEditor。
+2026-10-11，Asia/Shanghai。默认地图：/Game/Showcase/Maps/Lvl_MainExperiences。双击 Scripts/Launchers/Play_Main.cmd，或执行 Scripts/Play_Main.ps1；进入编辑器可加 -Editor。源码变动后先编译 BrainMiningEditor。
 
 ## 本次结构
 

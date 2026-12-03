@@ -6,12 +6,12 @@
 
 | 要找的内容 | 当前入口 | 说明 / 操作手册 |
 | --- | --- | --- |
-| 主流程、三段挖掘与房间拼接 | `Lvl_FullJourney` | [FullJourney](README_FullJourney.md)；[流程配置](Config/CampaignLayout.json) |
-| 盲人通道 → 卡牌房 | `Lvl_EchoMazeToCards_P1` | [盲人通道](README_EchoPassage.md)、[卡牌房](README_CardRoom.md) |
-| 新结尾房「涌现·那个下午」 | `Lvl_EndingEmergence_Demo` | [新结尾房](README_EndingEmergence.md)；[独立启动](Play_EndingEmergence_Demo.cmd) |
-| 天堂马桶独立半球大厅 | `Lvl_HeavenToilet` | [收集玩法说明](README_Collection.md)；[独立启动](Play_HeavenToilet.cmd)；[地图](Content/CollectionPrototype/HeavenToilet/Maps/Lvl_HeavenToilet.umap) |
-| 博物馆 / BABA-3D / 文思镜像博物馆 | `Lvl_WenSi_MirrorMuseum` | [主流程与源房间关系](README_FullJourney.md)；[WenSi 源码](Source/BrainMining/WenSi/) |
-| 第一个电脑房 / 弹窗办公室 | `Lvl_PopupClose` | [办公室](README_PopupOffice.md) |
+| 主流程、三段挖掘与房间拼接 | `Lvl_FullJourney` | [FullJourney](Docs/Guides/README_FullJourney.md)；[流程配置](Config/CampaignLayout.json) |
+| 盲人通道 → 卡牌房 | `Lvl_EchoMazeToCards_P1` | [盲人通道](Docs/Guides/README_EchoPassage.md)、[卡牌房](Docs/Guides/README_CardRoom.md) |
+| 新结尾房「涌现·那个下午」 | `Lvl_EndingEmergence_Demo` | [新结尾房](Docs/Guides/README_EndingEmergence.md)；[独立启动](Play_EndingEmergence_Demo.cmd) |
+| 天堂马桶独立半球大厅 | `Lvl_HeavenToilet` | [收集玩法说明](Docs/Guides/README_Collection.md)；[独立启动](Play_HeavenToilet.cmd)；[地图](Content/CollectionPrototype/HeavenToilet/Maps/Lvl_HeavenToilet.umap) |
+| 博物馆 / BABA-3D / 文思镜像博物馆 | `Lvl_WenSi_MirrorMuseum` | [主流程与源房间关系](Docs/Guides/README_FullJourney.md)；[WenSi 源码](Source/BrainMining/WenSi/) |
+| 第一个电脑房 / 弹窗办公室 | `Lvl_PopupClose` | [办公室](Docs/Guides/README_PopupOffice.md) |
 | 宝石和碎晶生成工具 | **MineralAuthoring** | [完整接入文档](Docs/MineralAuthoring.md)；[Python API](Scripts/campaign_minerals_api.py) |
 | 在 Blender 修改主矿道及房间布局参考 | FullJourneyExchange | [UE ↔ Blender 交换说明](Art/Mining/FullJourneyExchange/README.md) |
 | 挖掘卡顿、性能回归 | Performance | [性能说明与复测](Docs/Performance.md)；[运行性能采样](Scripts/profile_runtime_performance.py) |
@@ -37,7 +37,7 @@
 | 旧细胞宇宙结尾 | `/Game/CellUniverse/Maps/Lvl_CellUniverse_Demo` · [文件](Content/CellUniverse/Maps/Lvl_CellUniverse_Demo.umap) | 目前主流程 `Ending` 仍使用此图 |
 | 藏品收集原型 V0.3 | `/Game/CollectionPrototype/Maps/Lvl_Collection_V03` · [文件](Content/CollectionPrototype/Maps/Lvl_Collection_V03.umap) | 四类任务藏品，与可售卖矿物/宝石区分 |
 
-FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修改房间时先定位对应源关卡；修改矿道、房间位置或衔接处时，还要检查主图岩层、路线、入口和触发区域。[重新拼装说明](README_FullJourney.md)包含两者的区别。
+FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修改房间时先定位对应源关卡；修改矿道、房间位置或衔接处时，还要检查主图岩层、路线、入口和触发区域。[重新拼装说明](Docs/Guides/README_FullJourney.md)包含两者的区别。
 
 ### 旧展示与原型地图
 
@@ -45,9 +45,9 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 
 | 地图 / 目录 | 用途与说明 |
 | --- | --- |
-| [Lvl_MainExperiences](Content/Showcase/Maps/Lvl_MainExperiences.umap) | 旧六区总览；`Play_Main.cmd -Experience Overview`；[整合说明](README_MainIntegration.md) |
-| [Lvl_ContinuousShowcase](Content/Showcase/Maps/Lvl_ContinuousShowcase.umap) | 旧连续展示；[连续展示](README_ContinuousShowcase.md)、[宝物展区](README_TreasureShowcase.md) |
-| [Lvl_FeatureShowcase](Content/Showcase/Maps/Lvl_FeatureShowcase.umap) | 旧功能展示；[说明](README_Showcase.md) |
+| [Lvl_MainExperiences](Content/Showcase/Maps/Lvl_MainExperiences.umap) | 旧六区总览；`Play_Main.cmd -Experience Overview`；[整合说明](Docs/Guides/README_MainIntegration.md) |
+| [Lvl_ContinuousShowcase](Content/Showcase/Maps/Lvl_ContinuousShowcase.umap) | 旧连续展示；[连续展示](Docs/Guides/README_ContinuousShowcase.md)、[宝物展区](Docs/Guides/README_TreasureShowcase.md) |
+| [Lvl_FeatureShowcase](Content/Showcase/Maps/Lvl_FeatureShowcase.umap) | 旧功能展示；[说明](Docs/Guides/README_Showcase.md) |
 | [Lvl_WenSi](Content/WenSi/Maps/Lvl_WenSi.umap)、[Lvl_WenSi_ScreenBridge](Content/WenSi/Maps/Lvl_WenSi_ScreenBridge.umap) | 文思其他原型，当前主流程使用 MirrorMuseum |
 | [MiningPrototype/Maps](Content/MiningPrototype/Maps/) | MiningLab、MiningSpatial、MiningManual、MiningSpaces、MiningShapes、MiningDescent、MiningHollow 等挖掘原型；对应文档见下文 |
 | [MiningPrototype/Maps/Legacy](Content/MiningPrototype/Maps/Legacy/) | 历史版本；有与上一层同名的地图，必须确认完整包路径 |
@@ -80,7 +80,7 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 | 入口 | 用途 |
 | --- | --- |
 | [CampaignLayout.json](Config/CampaignLayout.json) | 主图、流程顺序、源房间、位置及矿段配置 |
-| [create_full_journey.py](Scripts/create_full_journey.py) → [create_continuous_campaign.py](Scripts/create_continuous_campaign.py) | 全流程拼装入口与连续布局实现；操作前先读 [FullJourney](README_FullJourney.md) |
+| [create_full_journey.py](Scripts/create_full_journey.py) → [create_continuous_campaign.py](Scripts/create_continuous_campaign.py) | 全流程拼装入口与连续布局实现；操作前先读 [FullJourney](Docs/Guides/README_FullJourney.md) |
 | [link_campaign_rooms.py](Scripts/link_campaign_rooms.py) | 源玩法房间子关卡链接相关工具 |
 | [update_campaign_navigation.py](Scripts/update_campaign_navigation.py) | 主流程导航更新 |
 | [FullJourneyExchange/README](Art/Mining/FullJourneyExchange/README.md) | UE 导出、Blender 编辑、回导流程；`EDIT_Terrain` 可编辑岩层、`REF_Rooms_and_Props` 房间和道具参考 |
@@ -97,13 +97,13 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 
 | 内容 | 源码 / 脚本入口 | 文档 |
 | --- | --- | --- |
-| 主流程与房间能力接入 | [MiningExhibitHall.cpp](Source/BrainMining/Showcase/MiningExhibitHall.cpp)、[MiningCampaignRooms.cpp](Source/BrainMining/Showcase/MiningCampaignRooms.cpp) | [FullJourney](README_FullJourney.md) |
-| 盲人通道 | [EchoPassage 插件](Plugins/EchoPassage/Source/EchoPassage/)；[联合关卡构建](Scripts/create_echo_card_journey.py) | [EchoPassage](README_EchoPassage.md) |
-| 卡牌房 | [CardRoom 插件](Plugins/CardRoom/Source/CardRoom/)；[独立关卡构建](Scripts/create_card_room.py) | [CardRoom](README_CardRoom.md) |
+| 主流程与房间能力接入 | [MiningExhibitHall.cpp](Source/BrainMining/Showcase/MiningExhibitHall.cpp)、[MiningCampaignRooms.cpp](Source/BrainMining/Showcase/MiningCampaignRooms.cpp) | [FullJourney](Docs/Guides/README_FullJourney.md) |
+| 盲人通道 | [EchoPassage 插件](Plugins/EchoPassage/Source/EchoPassage/)；[联合关卡构建](Scripts/create_echo_card_journey.py) | [EchoPassage](Docs/Guides/README_EchoPassage.md) |
+| 卡牌房 | [CardRoom 插件](Plugins/CardRoom/Source/CardRoom/)；[独立关卡构建](Scripts/create_card_room.py) | [CardRoom](Docs/Guides/README_CardRoom.md) |
 | 镐子等工具视觉、黑白线条效果 | [MiningToolEffectsComponent.cpp](Source/BrainMining/MiningToolEffectsComponent.cpp) | [工具美术](Docs/StylizedTools.md)、[镐子修订](Docs/PickaxeRevision.md) |
-| 新结尾房 | [EndingEmergence.cpp](Source/BrainMining/EndingEmergence.cpp)、[构建脚本](Scripts/create_ending_emergence.py)、[测试](Source/BrainMining/Tests/EndingEmergenceTests.cpp) | [EndingEmergence](README_EndingEmergence.md) |
-| 旧结尾房 | [MiningCellUniverse.cpp](Source/BrainMining/MiningCellUniverse.cpp)、[构建脚本](Scripts/create_cell_universe.py) | [CellUniverse](README_CellUniverse.md) |
-| 博物馆 | [WenSi 源码目录](Source/BrainMining/WenSi/)、[主流程博物馆测试](Source/BrainMining/Tests/MiningMirrorCampaignTests.cpp) | [FullJourney](README_FullJourney.md) |
+| 新结尾房 | [EndingEmergence.cpp](Source/BrainMining/EndingEmergence.cpp)、[构建脚本](Scripts/create_ending_emergence.py)、[测试](Source/BrainMining/Tests/EndingEmergenceTests.cpp) | [EndingEmergence](Docs/Guides/README_EndingEmergence.md) |
+| 旧结尾房 | [MiningCellUniverse.cpp](Source/BrainMining/MiningCellUniverse.cpp)、[构建脚本](Scripts/create_cell_universe.py) | [CellUniverse](Docs/Guides/README_CellUniverse.md) |
+| 博物馆 | [WenSi 源码目录](Source/BrainMining/WenSi/)、[主流程博物馆测试](Source/BrainMining/Tests/MiningMirrorCampaignTests.cpp) | [FullJourney](Docs/Guides/README_FullJourney.md) |
 | 挖掘命中与岩层几何 | [MiningComponent.cpp](Source/BrainMining/MiningComponent.cpp)、[DiggableRock.cpp](Source/BrainMining/DiggableRock.cpp)、[GeneratedMiningRock.cpp](Source/BrainMining/GeneratedMiningRock.cpp)、[MiningChunkGeometry.cpp](Source/BrainMining/MiningChunkGeometry.cpp) | [Performance](Docs/Performance.md) |
 | 性能与挖掘稳定性 | [运行性能采样](Scripts/profile_runtime_performance.py)、[主流程挖掘采样](Scripts/profile_campaign_mining.py)、[稳定性验证](Scripts/verify_mining_stability.py) | [Performance](Docs/Performance.md) |
 | 工具资源提交前检查 | [check_tool_publish.ps1](Scripts/check_tool_publish.ps1)、[资源依赖校验](Scripts/verify_tool_asset_dependencies.py) | [ToolAssetPublishing](Docs/ToolAssetPublishing.md) |
@@ -113,13 +113,13 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 ### 当前主流程与房间
 
 - [README.md](README.md)：环境、编译、启动与 Git LFS。
-- [README_FullJourney.md](README_FullJourney.md)：当前主流程、源房间联动、拼装与矿物布局。
-- [README_EchoPassage.md](README_EchoPassage.md)：盲人通道。
-- [README_CardRoom.md](README_CardRoom.md)：巨人卡牌房、电视与逃生。
-- [README_PopupOffice.md](README_PopupOffice.md)：电脑弹窗房、炸弹能力和出口。
-- [README_EndingEmergence.md](README_EndingEmergence.md)：新结尾房、构建、验证与独立启动。
-- [README_CellUniverse.md](README_CellUniverse.md)：旧细胞宇宙结尾。
-- [README_Collection.md](README_Collection.md)：四类藏品与收集原型。
+- [README_FullJourney.md](Docs/Guides/README_FullJourney.md)：当前主流程、源房间联动、拼装与矿物布局。
+- [README_EchoPassage.md](Docs/Guides/README_EchoPassage.md)：盲人通道。
+- [README_CardRoom.md](Docs/Guides/README_CardRoom.md)：巨人卡牌房、电视与逃生。
+- [README_PopupOffice.md](Docs/Guides/README_PopupOffice.md)：电脑弹窗房、炸弹能力和出口。
+- [README_EndingEmergence.md](Docs/Guides/README_EndingEmergence.md)：新结尾房、构建、验证与独立启动。
+- [README_CellUniverse.md](Docs/Guides/README_CellUniverse.md)：旧细胞宇宙结尾。
+- [README_Collection.md](Docs/Guides/README_Collection.md)：四类藏品与收集原型。
 
 ### 宝石、能力、界面与表现
 
@@ -128,7 +128,7 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 - [MiningGUI](Docs/MiningGUI.md)：HUD 与升级界面。
 - [InteractionHUD](Docs/InteractionHUD.md)：交互提示。
 - [JetpackHeat](Docs/JetpackHeat.md)：飞行热量、消耗与冷却规则。
-- [README_PlayerFlight.md](README_PlayerFlight.md)：基础飞行操作；当前限制同时参考 JetpackHeat 和主流程接入。
+- [README_PlayerFlight.md](Docs/Guides/README_PlayerFlight.md)：基础飞行操作；当前限制同时参考 JetpackHeat 和主流程接入。
 - [DrillMode](Docs/DrillMode.md)：钻机能力。
 - [BombTool](Docs/BombTool.md)：炸弹能力。
 - [StylizedTools](Docs/StylizedTools.md)：工具美术与准星。
@@ -138,11 +138,11 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 
 ### 矿道编辑与美术源数据
 
-- [README_ExternalMining.md](README_ExternalMining.md)：外部闭合通路模型与矿区生成。
-- [README_MiningDesigner.md](README_MiningDesigner.md)：UE「工具 → 矿业策划台」。
-- [README_SpatialMine.md](README_SpatialMine.md)：三维隧道编辑器与全局基岩。
+- [README_ExternalMining.md](Docs/Guides/README_ExternalMining.md)：外部闭合通路模型与矿区生成。
+- [README_MiningDesigner.md](Docs/Guides/README_MiningDesigner.md)：UE「工具 → 矿业策划台」。
+- [README_SpatialMine.md](Docs/Guides/README_SpatialMine.md)：三维隧道编辑器与全局基岩。
 - [三维隧道编辑器简明操作手册](Docs/三维隧道编辑器简明操作手册.md)：编辑器操作速查。
-- [README_ManualMine.md](README_ManualMine.md)：手绘路径与空间编辑。
+- [README_ManualMine.md](Docs/Guides/README_ManualMine.md)：手绘路径与空间编辑。
 - [FullJourneyExchange](Art/Mining/FullJourneyExchange/README.md)：当前 UE ↔ Blender 交换。
 - [TunnelWideV2](Art/Mining/TunnelWideV2/README.md)、[建模需求](Art/Mining/TunnelWideV2/optimized_prompt_zh.md)：加宽矿道源模型及需求。
 - [TunnelFill50V3](Art/Mining/TunnelFill50V3/README.md)：当前填充岩层方案。
@@ -150,16 +150,16 @@ FullJourney 的四个玩法房间通过 Always Loaded 源子关卡接入。修�
 
 ### 原型、旧展示与历史记录
 
-- [README_MiningPrototype.md](README_MiningPrototype.md)：MiningLab 早期挖掘原型。
-- [README_EditableDescent.md](README_EditableDescent.md)：可编辑下降矿道。
-- [README_AutoRooms.md](README_AutoRooms.md)：自动房间与分段挖掘连接。
-- [README_HollowRegion.md](README_HollowRegion.md)：双房间中空矿区。
-- [README_HollowChain.md](README_HollowChain.md)：串联中空矿区。
-- [README_HollowBranches.md](README_HollowBranches.md)：分支与侧室。
-- [README_MainIntegration.md](README_MainIntegration.md)：旧六区总览大厅。
-- [README_ContinuousShowcase.md](README_ContinuousShowcase.md)：旧连续展示。
-- [README_Showcase.md](README_Showcase.md)：早期功能展示。
-- [README_TreasureShowcase.md](README_TreasureShowcase.md)：旧连续地图中的宝物展区。
+- [README_MiningPrototype.md](Docs/Guides/README_MiningPrototype.md)：MiningLab 早期挖掘原型。
+- [README_EditableDescent.md](Docs/Guides/README_EditableDescent.md)：可编辑下降矿道。
+- [README_AutoRooms.md](Docs/Guides/README_AutoRooms.md)：自动房间与分段挖掘连接。
+- [README_HollowRegion.md](Docs/Guides/README_HollowRegion.md)：双房间中空矿区。
+- [README_HollowChain.md](Docs/Guides/README_HollowChain.md)：串联中空矿区。
+- [README_HollowBranches.md](Docs/Guides/README_HollowBranches.md)：分支与侧室。
+- [README_MainIntegration.md](Docs/Guides/README_MainIntegration.md)：旧六区总览大厅。
+- [README_ContinuousShowcase.md](Docs/Guides/README_ContinuousShowcase.md)：旧连续展示。
+- [README_Showcase.md](Docs/Guides/README_Showcase.md)：早期功能展示。
+- [README_TreasureShowcase.md](Docs/Guides/README_TreasureShowcase.md)：旧连续地图中的宝物展区。
 - [SyncShenYilang](Docs/SyncShenYilang.md)：历史分支整合记录，不是当前同步操作指令。
 
 ## 后续 AI 的定位顺序

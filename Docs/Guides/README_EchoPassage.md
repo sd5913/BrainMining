@@ -2,7 +2,7 @@
 
 核对日期：2026-10-10。UE 5.8.2，单人本地原型。面向程序、美术技术协作者和后续 AI 编程助手。
 
-建议按 **快速开始 → 当前规则 → 代码导航 → 运行流程 → 拼装接口 → 接手约定** 阅读。本文描述当前同关卡巨人房间版；历史反馈以现行实现为准。团队环境、Git LFS 和资产协作规则见 [项目 README](README.md)；收集系统见 [README_Collection.md](README_Collection.md)。
+建议按 **快速开始 → 当前规则 → 代码导航 → 运行流程 → 拼装接口 → 接手约定** 阅读。本文描述当前同关卡巨人房间版；历史反馈以现行实现为准。团队环境、Git LFS 和资产协作规则见 [项目 README](../../README.md)；收集系统见 [README_Collection.md](README_Collection.md)。
 
 ## 1. 快速开始
 
@@ -95,12 +95,12 @@ Echo 的 `RestartOverride` 在逃生期间接管 R：保留牌局胜利与已领
 
 | 文件 / 目录 | 职责 |
 | --- | --- |
-| [MiningEncounterPlayer.h](Source/BrainMining/MiningEncounterPlayer.h) / [.cpp](Source/BrainMining/MiningEncounterPlayer.cpp) | 共享角色/控制器入口和可恢复的玩法能力限制 |
-| [EchoPassagePlayer.h](Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassagePlayer.h) | `UEchoPassageInteractionComponent` 接口 |
-| [EchoPassagePlayer.cpp](Plugins/EchoPassage/Source/EchoPassage/Private/EchoPassagePlayer.cpp) | 单击敲击、落地事件、入口坍塌流程、镐子表现、重来与旧版切图兼容 |
-| [EchoPassageStage.h](Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassageStage.h)、`Private/EchoPassageStage.cpp` | Stage 几何、碰撞、回声材质参数和完成事件 |
-| [EchoPassageLayout.h](Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassageLayout.h) | 主路、支路、出口坐标和纯逻辑可见度计算 |
-| [SEchoPassageView.h](Plugins/EchoPassage/Source/EchoPassage/Private/SEchoPassageView.h) / [.cpp](Plugins/EchoPassage/Source/EchoPassage/Private/SEchoPassageView.cpp) | 敲击/出口提示与冷却条 |
+| [MiningEncounterPlayer.h](../../Source/BrainMining/MiningEncounterPlayer.h) / [.cpp](../../Source/BrainMining/MiningEncounterPlayer.cpp) | 共享角色/控制器入口和可恢复的玩法能力限制 |
+| [EchoPassagePlayer.h](../../Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassagePlayer.h) | `UEchoPassageInteractionComponent` 接口 |
+| [EchoPassagePlayer.cpp](../../Plugins/EchoPassage/Source/EchoPassage/Private/EchoPassagePlayer.cpp) | 单击敲击、落地事件、入口坍塌流程、镐子表现、重来与旧版切图兼容 |
+| [EchoPassageStage.h](../../Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassageStage.h)、`Private/EchoPassageStage.cpp` | Stage 几何、碰撞、回声材质参数和完成事件 |
+| [EchoPassageLayout.h](../../Plugins/EchoPassage/Source/EchoPassage/Public/EchoPassageLayout.h) | 主路、支路、出口坐标和纯逻辑可见度计算 |
+| [SEchoPassageView.h](../../Plugins/EchoPassage/Source/EchoPassage/Private/SEchoPassageView.h) / [.cpp](../../Plugins/EchoPassage/Source/EchoPassage/Private/SEchoPassageView.cpp) | 敲击/出口提示与冷却条 |
 | `Content/Passages/Echo/Materials/M_EchoContour` | 波前、双圆环、距离与时间衰减材质 |
 | `Content/Passages/Echo/Maps/`、`Audio/` | 独立地图和占位音效 |
 
@@ -133,7 +133,7 @@ Stage 用实例化立方体构建有碰撞的黑色地面/墙壁，用细线段�
 
 Custom HLSL 使用世界坐标距离：到达时间约为 `distance / Speed`；距离衰减为 `(1-distance/Radius)^1.35`，轮廓残留使用平方衰减，波前后约 0.06 秒平滑显现。双圆环的后一圈延迟约 0.15 秒。它是球面波与场景表面的相交效果，不是沿迷宫空气路径传播的声学模拟；墙壁遮挡最终轮廓视线，但传播距离本身不做绕墙寻路。
 
-材质的可重建来源为 [update_echo_passage_material.py](Scripts/update_echo_passage_material.py)。调整它会重建并保存现有材质节点，同步维护脚本与资产，避免下次运行脚本覆盖只在编辑器中改过的节点。
+材质的可重建来源为 [update_echo_passage_material.py](../../Scripts/update_echo_passage_material.py)。调整它会重建并保存现有材质节点，同步维护脚本与资产，避免下次运行脚本覆盖只在编辑器中改过的节点。
 
 UI 使用 Slate `SEchoPassageView`，不是 UMG/WBP；1600×900 虚拟尺寸，设置为 HitTestInvisible。镐子是交互组件挂到主角色摄像机上的程序化占位模型，仅做挥击/轻微起伏，不另建摄像机、不改主角移动参数。组件 EndPlay 移除 UI、镐子、落地委托和切图 Timer。
 
@@ -162,11 +162,11 @@ UI 使用 Slate `SEchoPassageView`，不是 UMG/WBP；1600×900 虚拟尺寸，�
 
 | 脚本 | 用途 / 重跑影响 |
 | --- | --- |
-| [integrate_encounter_player.py](Scripts/integrate_encounter_player.py) | 备份并更新三张既有遭遇地图 GameMode Override，不重建场景 |
-| [create_echo_passage.py](Scripts/create_echo_passage.py) | 首次生成短通道与资源，已有地图拒绝覆盖 |
-| [create_echo_card_journey.py](Scripts/create_echo_card_journey.py) | 从短通道复制联结地图，设置迷宫与目标软引用，已有目标拒绝覆盖 |
-| [update_echo_passage_material.py](Scripts/update_echo_passage_material.py) | 重建并保存白圈/轮廓材质节点，会覆盖手工节点修改 |
-| [generate_echo_passage_audio.py](Scripts/generate_echo_passage_audio.py) | 生成原创占位敲击、落地、坍塌和出口音效 |
+| [integrate_encounter_player.py](../../Scripts/integrate_encounter_player.py) | 备份并更新三张既有遭遇地图 GameMode Override，不重建场景 |
+| [create_echo_passage.py](../../Scripts/create_echo_passage.py) | 首次生成短通道与资源，已有地图拒绝覆盖 |
+| [create_echo_card_journey.py](../../Scripts/create_echo_card_journey.py) | 从短通道复制联结地图，设置迷宫与目标软引用，已有目标拒绝覆盖 |
+| [update_echo_passage_material.py](../../Scripts/update_echo_passage_material.py) | 重建并保存白圈/轮廓材质节点，会覆盖手工节点修改 |
+| [generate_echo_passage_audio.py](../../Scripts/generate_echo_passage_audio.py) | 生成原创占位敲击、落地、坍塌和出口音效 |
 
 日常直接用已有 `Content/Passages/Echo/` 资源，无须重跑全部生成器。旧 `EchoPassageGameMode` 仅保留加载兼容，不再作为当前试玩入口。
 
@@ -174,7 +174,7 @@ UI 使用 Slate `SEchoPassageView`，不是 UMG/WBP；1600×900 虚拟尺寸，�
 
 早期联结版的 Development Editor 编译日志：`Saved/Logs/Build-GiantRoomV01.log`。定向 PIE 回归为 `BrainMining.Encounters.PIE.GiantRoomInput`，报告在 `Saved/Automation/GiantRoomV01/index.json`，运行日志在 `Saved/Logs/Validate-GiantRoomV01.log`。以报告中的实际结果为准；`Saved/` 是本机产物，不是持续 CI。
 
-[MiningEncounterPIETests.cpp](Source/BrainMining/Tests/MiningEncounterPIETests.cpp) 经原输入映射检查移动、环视、单击敲地、R 重来、洞口实际网格挖掘、同世界 Stage、飞行可用状态、E 入座、空格出牌和 Q 恢复移动。测试会传送到墙前和桌面布置检查环境，直接推进匹配/选牌状态；不等于人工走完全迷宫、实际飞完整段航程或完整鼠标 UI 验收。2026-10-09 的 11 项通过报告是共享角色旧版记录，不代表本次全部重跑。
+[MiningEncounterPIETests.cpp](../../Source/BrainMining/Tests/MiningEncounterPIETests.cpp) 经原输入映射检查移动、环视、单击敲地、R 重来、洞口实际网格挖掘、同世界 Stage、飞行可用状态、E 入座、空格出牌和 Q 恢复移动。测试会传送到墙前和桌面布置检查环境，直接推进匹配/选牌状态；不等于人工走完全迷宫、实际飞完整段航程或完整鼠标 UI 验收。2026-10-09 的 11 项通过报告是共享角色旧版记录，不代表本次全部重跑。
 
 需要重跑时，先保存并关闭占用工程 DLL 的 UE 编辑器/独立试玩窗口，按项目 README 编译。之后可在工程根目录执行：
 

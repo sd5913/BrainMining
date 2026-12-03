@@ -1,6 +1,6 @@
 # MainGame 第二段溶洞通路
 
-当前关卡使用 [RoutesV2 立体路线](Docs/MainGameRoutesV2.md)，洞厅扩宽并增加至 12 根岩柱。下文记录保留的原始溶洞源模型。
+当前关卡使用 [RoutesV2 立体路线](../MainGameRoutesV2.md)，洞厅扩宽并增加至 12 根岩柱。下文记录保留的原始溶洞源模型。
 
 关卡仍为 `/Game/MainGame/Maps/Lvl_MainGame`。第一段保留，沿其出口方向追加了第二段挖掘区域；两段之间有独立的房间预留连接空腔。
 

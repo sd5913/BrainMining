@@ -2,7 +2,7 @@
 
 唯一结尾地图：`/Game/EndingEmergence/Maps/Lvl_EndingEmergence_Demo`。
 
-2026-10-19 地编入口：本地图已转换为 545 个街景和 65 个细胞房 `EDIT_` StaticMeshActor，可在同一关卡内直接编辑整个街区。大纲搜索 `EDIT_街景总览相机` 或 `EDIT_细胞房总览相机`，驾驶相机即可进入对应视图。旧重建入口已锁住，沿用原有流程节点控制动画与显隐。操作方式和验证入口见 [结局场景地编](Docs/EndingSceneryEditing.md)；下文历史生成脚本不再用于本地图。
+2026-10-19 地编入口：本地图已转换为 545 个街景和 65 个细胞房 `EDIT_` StaticMeshActor，可在同一关卡内直接编辑整个街区。大纲搜索 `EDIT_街景总览相机` 或 `EDIT_细胞房总览相机`，驾驶相机即可进入对应视图。旧重建入口已锁住，沿用原有流程节点控制动画与显隐。操作方式和验证入口见 [结局场景地编](../EndingSceneryEditing.md)；下文历史生成脚本不再用于本地图。
 
 双击项目根目录 `Play_EndingEmergence_Demo.cmd`，或在 UE 打开此地图后 Play。
 

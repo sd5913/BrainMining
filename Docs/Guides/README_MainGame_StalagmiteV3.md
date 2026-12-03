@@ -1,6 +1,6 @@
 # MainGame 第三段石笋通路
 
-当前关卡使用 [RoutesV2 立体路线](Docs/MainGameRoutesV2.md)，洞厅扩宽并增加至 20 根石笋。下文记录保留的原始石笋源模型。
+当前关卡使用 [RoutesV2 立体路线](../MainGameRoutesV2.md)，洞厅扩宽并增加至 20 根石笋。下文记录保留的原始石笋源模型。
 
 关卡 `/Game/MainGame/Maps/Lvl_MainGame` 已追加第三段石笋挖掘区域。前两段保留，第二段出口之后新增独立的 18 米房间预留连接空腔。
 

@@ -2,7 +2,7 @@
 
 核对日期：2026-10-18。UE 5.8.2，单人本地原型。面向程序、美术技术协作者和后续 AI 编程助手。
 
-建议按 **快速开始 → 当前规则 → 代码导航 → 运行流程 → 拼装接口 → 接手约定** 阅读。本文描述当前同关卡巨人房间版；历史反馈以现行实现为准。团队环境、Git LFS 和资产协作规则见 [项目 README](README.md)；收集系统见 [README_Collection.md](README_Collection.md)。
+建议按 **快速开始 → 当前规则 → 代码导航 → 运行流程 → 拼装接口 → 接手约定** 阅读。本文描述当前同关卡巨人房间版；历史反馈以现行实现为准。团队环境、Git LFS 和资产协作规则见 [项目 README](../../README.md)；收集系统见 [README_Collection.md](README_Collection.md)。
 
 ## 1. 快速开始
 
@@ -145,14 +145,14 @@
 
 | 文件 / 目录 | 职责 |
 | --- | --- |
-| [MiningEncounterPlayer.h](Source/BrainMining/MiningEncounterPlayer.h) / [.cpp](Source/BrainMining/MiningEncounterPlayer.cpp) | 项目接入层：共用 GameMode、继承主控制器的遭遇控制器、临时角色能力限制 |
-| [CardRoomPlayer.h](Plugins/CardRoom/Source/CardRoom/Public/CardRoomPlayer.h) | `UCardRoomInteractionComponent` 的交互入口 |
-| [CardRoomPlayer.cpp](Plugins/CardRoom/Source/CardRoom/Private/CardRoomPlayer.cpp) | 入座/离席、输入和 UI 生命周期、座位摄像机演出 |
-| [CardRoomRun.h](Plugins/CardRoom/Source/CardRoom/Public/CardRoomRun.h)、`Private/CardRoomRun.cpp` | `FCardRoomRun`：无世界依赖的规则、阶段推进、选择与确认 |
-| [CardRoomStage.h](Plugins/CardRoom/Source/CardRoom/Public/CardRoomStage.h)、`Private/CardRoomStage.cpp` | `ACardRoomStage`：房间、玩偶、会话、完成事件 |
-| [SCardRoomView.h](Plugins/CardRoom/Source/CardRoom/Private/SCardRoomView.h) / [.cpp](Plugins/CardRoom/Source/CardRoom/Private/SCardRoomView.cpp) | Slate 卡牌、按钮、对白、选择交互 |
-| [CardRoomVFX.cpp](Plugins/CardRoom/Source/CardRoom/Private/CardRoomVFX.cpp) | 桌面实体牌图案和攻击表现 |
-| [CardRoomSymbols.h](Plugins/CardRoom/Source/CardRoom/Private/CardRoomSymbols.h) | 手牌/实体牌共用图案几何与配色 |
+| [MiningEncounterPlayer.h](../../Source/BrainMining/MiningEncounterPlayer.h) / [.cpp](../../Source/BrainMining/MiningEncounterPlayer.cpp) | 项目接入层：共用 GameMode、继承主控制器的遭遇控制器、临时角色能力限制 |
+| [CardRoomPlayer.h](../../Plugins/CardRoom/Source/CardRoom/Public/CardRoomPlayer.h) | `UCardRoomInteractionComponent` 的交互入口 |
+| [CardRoomPlayer.cpp](../../Plugins/CardRoom/Source/CardRoom/Private/CardRoomPlayer.cpp) | 入座/离席、输入和 UI 生命周期、座位摄像机演出 |
+| [CardRoomRun.h](../../Plugins/CardRoom/Source/CardRoom/Public/CardRoomRun.h)、`Private/CardRoomRun.cpp` | `FCardRoomRun`：无世界依赖的规则、阶段推进、选择与确认 |
+| [CardRoomStage.h](../../Plugins/CardRoom/Source/CardRoom/Public/CardRoomStage.h)、`Private/CardRoomStage.cpp` | `ACardRoomStage`：房间、玩偶、会话、完成事件 |
+| [SCardRoomView.h](../../Plugins/CardRoom/Source/CardRoom/Private/SCardRoomView.h) / [.cpp](../../Plugins/CardRoom/Source/CardRoom/Private/SCardRoomView.cpp) | Slate 卡牌、按钮、对白、选择交互 |
+| [CardRoomVFX.cpp](../../Plugins/CardRoom/Source/CardRoom/Private/CardRoomVFX.cpp) | 桌面实体牌图案和攻击表现 |
+| [CardRoomSymbols.h](../../Plugins/CardRoom/Source/CardRoom/Private/CardRoomSymbols.h) | 手牌/实体牌共用图案几何与配色 |
 | `Content/Rooms/CardDuel/` | 地图、材质与占位音效 |
 
 ## 5. 运行流程与状态
@@ -206,15 +206,15 @@ Exploring → E 入座 → Seated → 开始匹配 → Matching → Arrival
 
 脚本入口：
 
-- [integrate_encounter_player.py](Scripts/integrate_encounter_player.py) 只更新三张遭遇地图 GameMode；首次备份到 `Saved/EncounterSharedPlayerBackup/`，不重建场景 Actor。
-- [create_card_room.py](Scripts/create_card_room.py) 用于首次搭建，目标地图存在会拒绝覆盖。素材更新使用 `create_card_room_vfx_materials.py` 或 `generate_card_room_audio.py`，先阅读脚本的覆盖行为。
+- [integrate_encounter_player.py](../../Scripts/integrate_encounter_player.py) 只更新三张遭遇地图 GameMode；首次备份到 `Saved/EncounterSharedPlayerBackup/`，不重建场景 Actor。
+- [create_card_room.py](../../Scripts/create_card_room.py) 用于首次搭建，目标地图存在会拒绝覆盖。素材更新使用 `create_card_room_vfx_materials.py` 或 `generate_card_room_audio.py`，先阅读脚本的覆盖行为。
 - 日常使用已有 `Content/Rooms/CardDuel/` 资产，不需要重跑生成器。更新程序生成的资源时同步脚本与资产。
 
 ## 8. 验证记录与复现入口
 
 早期联结版的 Development Editor 编译日志：`Saved/Logs/Build-GiantRoomV01.log`。定向 PIE 回归为 `BrainMining.Encounters.PIE.GiantRoomInput`，报告在 `Saved/Automation/GiantRoomV01/index.json`，运行日志在 `Saved/Logs/Validate-GiantRoomV01.log`。以报告中的实际结果为准；`Saved/` 是本机产物，不是持续 CI。
 
-[MiningEncounterPIETests.cpp](Source/BrainMining/Tests/MiningEncounterPIETests.cpp) 经原输入映射检查移动、环视、单击敲地、R 重来、洞口实际网格挖掘、同世界 Stage、飞行可用状态、E 入座、空格出牌和 Q 恢复移动。测试会传送到墙前和桌面布置检查环境，直接推进匹配/选牌状态；不等于人工走完全迷宫、实际飞完整段航程或完整鼠标 UI 验收。2026-10-09 的 11 项通过报告是共享角色旧版记录，不代表本次全部重跑。
+[MiningEncounterPIETests.cpp](../../Source/BrainMining/Tests/MiningEncounterPIETests.cpp) 经原输入映射检查移动、环视、单击敲地、R 重来、洞口实际网格挖掘、同世界 Stage、飞行可用状态、E 入座、空格出牌和 Q 恢复移动。测试会传送到墙前和桌面布置检查环境，直接推进匹配/选牌状态；不等于人工走完全迷宫、实际飞完整段航程或完整鼠标 UI 验收。2026-10-09 的 11 项通过报告是共享角色旧版记录，不代表本次全部重跑。
 
 需要重跑时，先保存并关闭占用工程 DLL 的 UE 编辑器/独立试玩窗口，按项目 README 编译。之后可在工程根目录执行：
 

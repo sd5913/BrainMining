@@ -1,6 +1,6 @@
 # MainGame 第四段神经岩石通路
 
-当前关卡使用 [RoutesV2 立体路线](Docs/MainGameRoutesV2.md)，洞厅扩宽并增加至 8 组神经岩石。下文记录保留的原始神经岩石源模型。
+当前关卡使用 [RoutesV2 立体路线](../MainGameRoutesV2.md)，洞厅扩宽并增加至 8 组神经岩石。下文记录保留的原始神经岩石源模型。
 
 关卡 `/Game/MainGame/Maps/Lvl_MainGame` 已追加第四段区域，连接在第三段石笋通路的出口之后。两段之间新增独立的 18 米房间预留连接空腔。
 

@@ -39,9 +39,9 @@
 
 ## 1. 快速开始
 
-1. 按[项目 README](README.md)准备 UE **5.8.2**、C++ 工具链与 Git LFS，编译 `BrainMiningEditor / Win64 / Development`。
+1. 按[项目 README](../../README.md)准备 UE **5.8.2**、C++ 工具链与 Git LFS，编译 `BrainMiningEditor / Win64 / Development`。
 2. 在编辑器打开 `/Game/CollectionPrototype/Maps/Lvl_Collection_V03`，点击 Play。关卡已指定 `MiningCollectionGameMode`。
-3. 本机也可双击 [Play_Collection_V03.cmd](Play_Collection_V03.cmd)。启动器默认引擎路径为 `C:\UE_5.8`；其他机器需修改启动器，或使用下文可配置命令。
+3. 本机也可双击 [Play_Collection_V03.cmd](../../Play_Collection_V03.cmd)。启动器默认引擎路径为 `C:\UE_5.8`；其他机器需修改启动器，或使用下文可配置命令。
 4. 先拿左侧台座上的教学试管架，确认 E 收集、Tab 图鉴和鼠标拖动；再体验原四个挖掘区和右侧新展区。
 
 | 输入 | 行为 |
@@ -135,17 +135,17 @@ WASD 移动，左键挖掘，空格飞行，E 收集，Tab 图鉴。
 
 | 文件 | 职责 / 先看哪些函数 |
 | --- | --- |
-| [MiningCollection.h](Source/BrainMining/MiningCollection.h) | 三个类及状态定义；`FCollectionAnt/Bird/Clue`；对蓝图和 Python 暴露的接口 |
-| [MiningCollection.cpp](Source/BrainMining/MiningCollection.cpp) | 初始化、旧版生成、Tick、准星目标、收集、图鉴开关、预览与重置 |
-| [MiningCollectionDeepField.cpp](Source/BrainMining/MiningCollectionDeepField.cpp) | `SpawnDeepField()`：四区、洞室、管道与线索；`TickAmbient()`、`FindBirdExit()`：蚂蚁及鸟群 |
-| [MiningCollectionClues.cpp](Source/BrainMining/MiningCollectionClues.cpp) | `MakeFeather()`、`TickClues()`：羽毛低模、土层支撑、飘落及鸟窝木片清除 |
-| [MiningCollectible.cpp](Source/BrainMining/MiningCollectible.cpp) | `BuildModel()`、名称简介、暴露测量、物理释放、CustomDepth 开关 |
-| [SMiningCollectionView.cpp](Source/BrainMining/SMiningCollectionView.cpp) / [.h](Source/BrainMining/SMiningCollectionView.h) | 自绘 Slate HUD 和图鉴，布局、按钮命中、拖动、滚轮与键盘输入 |
-| [MiningCollectionTests.cpp](Source/BrainMining/Tests/MiningCollectionTests.cpp) | 原生暴露/物理门限测试、角色及控制器复用测试 |
+| [MiningCollection.h](../../Source/BrainMining/MiningCollection.h) | 三个类及状态定义；`FCollectionAnt/Bird/Clue`；对蓝图和 Python 暴露的接口 |
+| [MiningCollection.cpp](../../Source/BrainMining/MiningCollection.cpp) | 初始化、旧版生成、Tick、准星目标、收集、图鉴开关、预览与重置 |
+| [MiningCollectionDeepField.cpp](../../Source/BrainMining/MiningCollectionDeepField.cpp) | `SpawnDeepField()`：四区、洞室、管道与线索；`TickAmbient()`、`FindBirdExit()`：蚂蚁及鸟群 |
+| [MiningCollectionClues.cpp](../../Source/BrainMining/MiningCollectionClues.cpp) | `MakeFeather()`、`TickClues()`：羽毛低模、土层支撑、飘落及鸟窝木片清除 |
+| [MiningCollectible.cpp](../../Source/BrainMining/MiningCollectible.cpp) | `BuildModel()`、名称简介、暴露测量、物理释放、CustomDepth 开关 |
+| [SMiningCollectionView.cpp](../../Source/BrainMining/SMiningCollectionView.cpp) / [.h](../../Source/BrainMining/SMiningCollectionView.h) | 自绘 Slate HUD 和图鉴，布局、按钮命中、拖动、滚轮与键盘输入 |
+| [MiningCollectionTests.cpp](../../Source/BrainMining/Tests/MiningCollectionTests.cpp) | 原生暴露/物理门限测试、角色及控制器复用测试 |
 
 复用关系：`AMiningCollectionGameMode` 继承 `AMiningPrototypeGameMode`，继续使用 `/Game/FirstPerson/Blueprints/BP_FirstPersonCharacter` 与 `BP_FirstPersonPlayerController`；仅将 HUD 换为普通 `AHUD`，由 Slate 显示收集界面。
 
-挖掘继续调用 [MiningComponent](Source/BrainMining/MiningComponent.cpp) 和 [DiggableRock](Source/BrainMining/DiggableRock.cpp) 的真实动态网格切割；飞行使用 [MiningCharacterMovementComponent](Source/BrainMining/MiningCharacterMovementComponent.cpp)。洞室复用 [FogChamberComponent](Source/BrainMining/FogChamberComponent.cpp) 的反向内壁网格，收集关卡不设置其雾材质。
+挖掘继续调用 [MiningComponent](../../Source/BrainMining/MiningComponent.cpp) 和 [DiggableRock](../../Source/BrainMining/DiggableRock.cpp) 的真实动态网格切割；飞行使用 [MiningCharacterMovementComponent](../../Source/BrainMining/MiningCharacterMovementComponent.cpp)。洞室复用 [FogChamberComponent](../../Source/BrainMining/FogChamberComponent.cpp) 的反向内壁网格，收集关卡不设置其雾材质。
 
 公共接口只为收集菜单增加了 `MiningComponent.CancelMining()`；构建增加 `SlateCore` 依赖。不要为收集玩法另写一套挖掘、角色或飞行系统，也不要把其他房间/插件的已有修改归到本功能。
 
@@ -207,7 +207,7 @@ Field.Tick ──┼ 羽毛/鸟窝支撑检查 → 飘落或清除
 
 `M_CollectionStainedEarth` 直接作为试管区岩体材质，没有独立污渍 Actor 或贴花平面。Custom HLSL 使用世界坐标和每区 `TrailY` 参数，在土面画不规则绿紫泼洒与流痕。对应三角面被挖掉，该处污渍就不存在；新暴露的深层土面也可显示残留。这是程序化土体着色，不是液体流动或可保存的涂画系统。
 
-材质节点及 HLSL 的可重建来源在 [create_collection_v3.py](Scripts/create_collection_v3.py)。调整污渍时同步脚本与生成资产，避免后续运行脚本覆盖仅在编辑器里改过的效果。
+材质节点及 HLSL 的可重建来源在 [create_collection_v3.py](../../Scripts/create_collection_v3.py)。调整污渍时同步脚本与生成资产，避免后续运行脚本覆盖仅在编辑器里改过的效果。
 
 ### 羽毛、鸟窝与鸟群
 
@@ -235,9 +235,9 @@ Field.Tick ──┼ 羽毛/鸟窝支撑检查 → 飘落或清除
 
 | 脚本 | 重跑行为 |
 | --- | --- |
-| [create_collection_v1.py](Scripts/create_collection_v1.py) | V0.1 已存在时直接拒绝执行；首次生成基础材质和旧地图 |
-| [create_collection_v2.py](Scripts/create_collection_v2.py) | 补缺失的描边材质和 V0.2 地图；已有材质/地图保留，不自动更新其节点或摆放 |
-| [create_collection_v3.py](Scripts/create_collection_v3.py) | **每次重建并保存污渍材质节点**；仅在 V0.3 不存在时复制 V0.2，并写入 750 cm 和版本号 |
+| [create_collection_v1.py](../../Scripts/create_collection_v1.py) | V0.1 已存在时直接拒绝执行；首次生成基础材质和旧地图 |
+| [create_collection_v2.py](../../Scripts/create_collection_v2.py) | 补缺失的描边材质和 V0.2 地图；已有材质/地图保留，不自动更新其节点或摆放 |
+| [create_collection_v3.py](../../Scripts/create_collection_v3.py) | **每次重建并保存污渍材质节点**；仅在 V0.3 不存在时复制 V0.2，并写入 750 cm 和版本号 |
 
 正常协作直接使用仓库里的 `.umap/.uasset`，不需要重新生成。如果从无资产状态重建，先编译当前 C++，再按 V1 → V2 → V3 顺序运行。不要批量运行 `Scripts/` 下其他功能的生成器。重跑 V3 不会修正一个已经存在但参数被改过的 V3 地图；此时应在 UE 中明确编辑目标地图。
 
@@ -305,7 +305,7 @@ V0.3 最近一次本机记录：编译通过，`collection_v03_runtime.json` 为
 
 ## 10. 程序协作与后续 AI 接手
 
-修改前先看 `git status` 和相关 diff，区分本功能与已有的房间、插件、配置改动。团队分支、LFS 及资源认领按[项目协作约定](README.md)执行，本文不替代团队约定，也不要求额外创建一套配置。
+修改前先看 `git status` 和相关 diff，区分本功能与已有的房间、插件、配置改动。团队分支、LFS 及资源认领按[项目协作约定](../../README.md)执行，本文不替代团队约定，也不要求额外创建一套配置。
 
 后续接手应保持以下行为：
 

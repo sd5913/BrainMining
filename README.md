@@ -62,11 +62,11 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 
 | Material | Where to find it |
 | --- | --- |
-| Team discussions, decisions and next steps | [Discussion records on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/FHx0wPaVmifEWrkAeKOccrf5nKd) or [PDF copy](Discussion%20Records.pdf) |
-| Art and programming requirements | [Requirement list on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/S0olwMfsOiG6a4kFvcjc5ub6nGh) or [Excel copy](Requirement%20List.xlsx) |
+| Team discussions, decisions and next steps | [Open discussion records on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/FHx0wPaVmifEWrkAeKOccrf5nKd) or [download the PDF](https://github.com/sd5913/BrainMining/raw/refs/heads/main/Discussion%20Records.pdf) |
+| Art and programming requirements | [Open the requirement list on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/S0olwMfsOiG6a4kFvcjc5ub6nGh) or [download the Excel workbook](https://github.com/sd5913/BrainMining/raw/refs/heads/main/Requirement%20List.xlsx) |
 | What players experienced and what changed | [Playtest and Feedback](Playtest-and-Feedback.md) includes in-person observations, player reviews, screenshots and English translations. |
 
-If Feishu asks for a passcode, the PDF and Excel copies open directly from this repository.
+Both Feishu documents use the same access code: `polyu5913`. If you can’t open a Feishu link, use the download link in the same row to save a local copy.
 
 ## Run from source on Windows
 

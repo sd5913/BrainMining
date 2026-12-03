@@ -2,16 +2,20 @@
 
 ![A pickaxe lies across a game developer’s desk, with the title WOoOW on a sheet of paper.](Docs/ReadmeImages/cover.png)
 
-The Game Jam theme is *emergence*. You stare at a blank page. No ideas. Pick up a pickaxe and see what turns up.
+A digging and exploration game about “Emergence.” Game Jam’s here, but you’re out of ideas? Dig into your mind! Explore, find treasures, and see what emerges!
 
-WOoOW is a first-person 3D digging and exploration game for treasure hunters, players who like stories hidden in their surroundings, and game developers who know the feeling of waiting for inspiration. Follow flecks of crystal through the rock. Each swing cuts away the earth until you can reach the ore underneath. Gather enough ore to upgrade your pickaxe and dig deeper. Sometimes you uncover a strange collectible. Sometimes you break through a wall and find yourself under a giant’s table, with your pickaxe still in hand. We wanted searching for an idea to feel like that moment of discovery.
+## Playing the game is a journey of finding inspiration
+
+You’ve just found out that the Game Jam theme is “Emergence.” Time to get up and dig for some inspiration!
+
+You’re inside your own mind. The things you encounter and collect along the way are your thoughts on what “emergence” means. Keep moving forward and exploring until you finally come up with an idea for this game!
 
 ## Play the game
 
 | Edition | Platform | How to play |
 | --- | --- | --- |
-| **Free Steam demo · recommended** | Windows 64-bit | Choose **Download Demo** on the [WOoOW Steam store page](https://store.steampowered.com/app/5506030/WOoOW/) and launch it from your Steam library to play with Steam achievements. |
-| **Standalone download · Demo 1.6.4** | Windows 64-bit | [Download the Windows demo ZIP (1.18 GB)](https://media.githubusercontent.com/media/sd5913/BrainMining/main/WOoOW-Demo-1.6.4-Windows.zip). Extract the entire archive, then double-click `Start Game.cmd`. You can also launch `Windows/WOoOW.exe` directly. Keep the extracted folders together. |
+| **Free Steam demo (recommended)** | Windows 64-bit | Choose **Download Demo** on the [WOoOW Steam store page](https://store.steampowered.com/app/5506030/WOoOW/) and launch it from your Steam library to play with Steam achievements. |
+| **Standalone demo 1.6.4** | Windows 64-bit | [Download the Windows demo ZIP (1.18 GB)](https://media.githubusercontent.com/media/sd5913/BrainMining/main/WOoOW-Demo-1.6.4-Windows.zip). Extract the entire archive, then double-click `Start Game.cmd`. You can also launch `Windows/WOoOW.exe` directly. Keep the extracted folders together. |
 | **TapTap mobile edition** | Android | Open [WOoOW on TapTap](https://www.taptap.cn/app/981986) on an Android phone and follow the installation instructions. The mobile edition uses on-screen touch controls. |
 
 The packaged editions run without the Unreal Editor. Sign in to Steam if you want to earn Steam achievements.
@@ -20,7 +24,7 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 
 | Input | Action |
 | --- | --- |
-| W / A / S / D · move the mouse | Move forward, left, back or right. Move the mouse to look around. |
+| W / A / S / D and mouse movement | Move forward, left, back or right. Move the mouse to look around. |
 | Left mouse button | Swing the pickaxe to dig through rock and uncover ore or a passage. |
 | E | Aim at a nearby item or object and press E to pick it up or interact. |
 | Space | Tap to jump. Once you have the jetpack, hold Space to fly upward. |
@@ -36,7 +40,7 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 | --- | --- |
 | ![The pickaxe and jetpack lie on the bedroom floor beside wooden crates.](Docs/ReadmeImages/starting-room.png) | ![Yellow rubber ducks stream from a toilet floating above the clouds.](Docs/ReadmeImages/ducks.png) |
 
-| Gameplay · uncovering copper | Gameplay · meeting the giant |
+| Uncovering copper | Meeting the giant |
 | --- | --- |
 | ![An E prompt appears over a copper deposit exposed by the player’s pickaxe.](output/steam-store-kit-5506030-20261028/07_实机截图/01_mining_gold_2560x1440.png) | ![From beneath a table, the player looks up at a giant in a sunlit room.](output/steam-store-kit-5506030-20261028/07_实机截图/05_giant_room_2560x1440.png) |
 
@@ -53,10 +57,9 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 
 | Material | Where to find it |
 | --- | --- |
-| Team discussions, decisions and next steps | [Discussion records on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/FHx0wPaVmifEWrkAeKOccrf5nKd) · [PDF copy](Discussion%20Records.pdf) |
-| Art and programming requirements | [Requirement list on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/S0olwMfsOiG6a4kFvcjc5ub6nGh) · [Excel copy](Requirement%20List.xlsx) |
+| Team discussions, decisions and next steps | [Discussion records on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/FHx0wPaVmifEWrkAeKOccrf5nKd) or [PDF copy](Discussion%20Records.pdf) |
+| Art and programming requirements | [Requirement list on Feishu](https://ccnpq9hbxmkm.feishu.cn/wiki/S0olwMfsOiG6a4kFvcjc5ub6nGh) or [Excel copy](Requirement%20List.xlsx) |
 | What players experienced and what changed | [Playtest and Feedback](Playtest-and-Feedback.md) includes in-person observations, player reviews, screenshots and English translations. |
-| Gameplay implementation and audio credits | [MainGame guide](Docs/Guides/README_MainGame.md) · [Technical index](Docs/PROJECT_INDEX.md) · [Audio sources and licences](Docs/MainGameAudioResources.md) |
 
 If Feishu asks for a passcode, the PDF and Excel copies open directly from this repository.
 
@@ -83,4 +86,4 @@ if ($LASTEXITCODE -ne 0) { throw 'BrainMiningEditor build failed.' }
 .\Scripts\Launchers\Play_MainGame.cmd
 ```
 
-The course build starts in `/Game/MainGame/Maps/Lvl_MainGame`. To play inside the editor, open `BrainMining.uproject` after compiling, load that map and click **Play**. Allow extra time and disk space on the first launch for shaders and derived data. [Level and prototype guides](Docs/Guides/) · [Startup and memory notes](Docs/StartupMemory.md)
+The course build starts in `/Game/MainGame/Maps/Lvl_MainGame`. To play inside the editor, open `BrainMining.uproject` after compiling, load that map and click **Play**. Allow extra time and disk space on the first launch for shaders and derived data. [Level and prototype guides](Docs/Guides/) and [startup and memory notes](Docs/StartupMemory.md)

@@ -1,5 +1,7 @@
-import json,sys
-sys.path.insert(0,'Scripts')
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from wensi_editor_tool import call
 base='/Game/WenSi/Maps/Lvl_WenSi_MirrorMuseum1.Lvl_WenSi_MirrorMuseum1:PersistentLevel.'
 for i in list(range(12)):

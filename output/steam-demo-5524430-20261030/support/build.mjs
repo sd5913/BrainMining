@@ -1,12 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {Workbook,SpreadsheetFile,FileBlob} from '@oai/artifact-tool';
 
-const root='H:/PolyU/Spotlight/BrainMining';
-const out=path.join(root,'outputs/steam-demo-5524430-20261030');
+const root=fileURLToPath(new URL('../../../', import.meta.url));
+const out=path.join(root,'output/steam-demo-5524430-20261030');
 const source='H:/BaiduNetdiskDownload';
 const projectDefinitions=JSON.parse(await fs.readFile(path.join(root,'Config/SteamAchievementDefinitions.json'),'utf8'));
-const plan=await SpreadsheetFile.importXlsx(await FileBlob.load(path.join(root,'outputs/achievements-20261029/lowpoly-v3/WOoOW_成就规划_11项_lowpoly.xlsx')));
+const plan=await SpreadsheetFile.importXlsx(await FileBlob.load(path.join(root,'output/achievements-20261029/lowpoly-v3/WOoOW_成就规划_11项_lowpoly.xlsx')));
 const records=plan.worksheets.getItem('成就规划').getRange('C7:K17').values;
 const byApi=new Map(records.map(r=>[r[6],{name:r[0],description:r[1],hidden:r[3]}]));
 if(byApi.size!==11 || projectDefinitions.length!==11)throw new Error('Expected exactly eleven unique achievements');

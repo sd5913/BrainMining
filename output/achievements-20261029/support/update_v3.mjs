@@ -1,8 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {FileBlob,SpreadsheetFile} from '@oai/artifact-tool';
-const base='H:/PolyU/Spotlight/BrainMining/outputs/achievements-20261029';
+const base=fileURLToPath(new URL('../', import.meta.url));
 const out=path.join(base,'lowpoly-v3');
 await fs.mkdir(path.join(out,'icons'),{recursive:true});
 const manifest=JSON.parse(await fs.readFile(path.join(base,'support/v3_manifest.json'),'utf8'));

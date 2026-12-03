@@ -1,10 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {fileURLToPath} from 'node:url';
 import sharp from 'sharp';
 import {Workbook,SpreadsheetFile} from '@oai/artifact-tool';
 
-const root='H:/PolyU/Spotlight/BrainMining';
-const out=path.join(root,'outputs/achievements-20261029');
+const root=fileURLToPath(new URL('../../../', import.meta.url));
+const out=path.join(root,'output/achievements-20261029');
 const definitions=JSON.parse(await fs.readFile(path.join(root,'Config/SteamAchievementDefinitions.json'),'utf8'));
 const icons=JSON.parse(await fs.readFile(path.join(out,'support/icon_manifest.json'),'utf8'));
 const conditions=[

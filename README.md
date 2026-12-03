@@ -10,6 +10,21 @@ You’ve just found out that the Game Jam theme is “Emergence.” Time to get 
 
 You’re inside your own mind. The things you encounter and collect along the way are your thoughts on what “emergence” means. Keep moving forward and exploring until you finally come up with an idea for this game!
 
+<p>
+  <img src="Docs/ReadmeImages/starting-room.png" alt="The pickaxe and jetpack on the bedroom floor beside wooden crates." width="48%">
+  <img src="Docs/ReadmeImages/ducks.png" alt="Rubber ducks streaming from a toilet above the clouds." width="48%">
+</p>
+
+<p>
+  <img src="Docs/ReadmeImages/office.png" alt="Rows of empty desks and glowing monitors under fluorescent lights." width="48%">
+  <img src="Docs/ReadmeImages/sunlit-room.jpg" alt="Afternoon light falls across a stack of books under a giant table." width="48%">
+</p>
+
+<p>
+  <img src="output/steam-store-kit-5506030-20261028/07_实机截图/01_mining_gold_2560x1440.png" alt="An E prompt over a copper deposit freshly exposed by the pickaxe." width="48%">
+  <img src="output/steam-store-kit-5506030-20261028/07_实机截图/05_giant_room_2560x1440.png" alt="The player looking up at a giant from beneath a table." width="48%">
+</p>
+
 ## Play the game
 
 | Edition | Platform | How to play |
@@ -33,16 +48,6 @@ The packaged editions run without the Unreal Editor. Sign in to Steam if you wan
 | V, then hold the left mouse button | Once unlocked, press V to switch to the drill. Hold the left mouse button to drill and release it to recharge. |
 
 **Your first minute:** Look around the miner’s bedroom for the pickaxe and jetpack. Walk up to each one, aim and press E. Dig open the exit, then use the jetpack to rise through the shaft and reach the first mining area.
-
-## A glimpse underground
-
-| The miner’s bedroom | A fountain of rubber ducks |
-| --- | --- |
-| ![The pickaxe and jetpack lie on the bedroom floor beside wooden crates.](Docs/ReadmeImages/starting-room.png) | ![Yellow rubber ducks stream from a toilet floating above the clouds.](Docs/ReadmeImages/ducks.png) |
-
-| Uncovering copper | Meeting the giant |
-| --- | --- |
-| ![An E prompt appears over a copper deposit exposed by the player’s pickaxe.](output/steam-store-kit-5506030-20261028/07_实机截图/01_mining_gold_2560x1440.png) | ![From beneath a table, the player looks up at a giant in a sunlit room.](output/steam-store-kit-5506030-20261028/07_实机截图/05_giant_room_2560x1440.png) |
 
 ## Team
 

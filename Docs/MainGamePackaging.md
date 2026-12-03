@@ -2,7 +2,7 @@
 
 ## 先确认交付目标
 
-所有 AI 助手先读项目根目录 `AGENTS.md`。用户需明确“Demo”“正式版”或“两者”；当前对话已明确则直接继续，未明确时先确认，不能沿用上一次的 AppID。
+打包前先读[项目发布约定](SteamReleaseRules.md)。用户需明确“Demo”“正式版”或“两者”；当前对话已明确则直接继续，未明确时先确认，不能沿用上一次的 AppID。
 
 | 目标 | Steam AppID | DepotID | 存档与成就进度 |
 | --- | --- | --- | --- |
@@ -13,8 +13,8 @@
 
 可直接复制给其他 AI（将目标改成 Demo、正式版或两者）：
 
-- 只出本地包：`请先阅读 AGENTS.md，为正式版制作含正常 Steam 成就和完整 PCSize 压缩的包；存档和成就进度与 Demo 隔离。验证后交付本地包，不上传。`
-- 出包并上传：`请先阅读 AGENTS.md，为正式版制作含正常 Steam 成就和完整 PCSize 压缩的包；存档和成就进度与 Demo 隔离。验证后用 SteamCMD 上传对应 Depot，报告 BuildID，暂不设为 default。`
+- 只出本地包：`请先阅读 Docs/SteamReleaseRules.md，为正式版制作含正常 Steam 成就和完整 PCSize 压缩的包；存档和成就进度与 Demo 隔离。验证后交付本地包，不上传。`
+- 出包并上传：`请先阅读 Docs/SteamReleaseRules.md，为正式版制作含正常 Steam 成就和完整 PCSize 压缩的包；存档和成就进度与 Demo 隔离。验证后用 SteamCMD 上传对应 Depot，报告 BuildID，暂不设为 default。`
 
 打包、上传 Depot、设为 default、首次公开发售是不同操作，按本次对话授权范围执行，不能把“打包”自动理解为全部发布操作。
 

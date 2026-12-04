@@ -1,6 +1,8 @@
 #include "WenSi/WenSiMirrorPuzzle.h"
 #include "WenSi/WenSiMirrorMechanismLayout.h"
 #include "Subtitles/SubtitleSubsystem.h"
+#include "MiningLocalizationSubsystem.h"
+#include "Components/BoxComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -45,7 +47,8 @@ FString AWenSiMirrorPuzzle::ValidateMirrorPuzzle()
  // Growing inside the enclosed maintenance box must reject the entire swap.
  Pawn->SetActorLocation(RoomPoint(FVector(1340,270,25)));const auto OldBall=Find(9)->Word;Exchange(10,9);
  Check(GetPlayerWord()==EWenSiMirrorWord::Small && Find(9)->Word==OldBall,TEXT("blocked growth rejects both sides of a word exchange"));
- Check(USubtitleSubsystem::Get(this) && USubtitleSubsystem::Get(this)->GetActiveText().ToString()==TEXT("空间不足 调整站位再试试吧"),TEXT("blocked player growth explains the space requirement with a subtitle"));
+ const auto HasSpaceWarning=[this](){auto* Subtitles=USubtitleSubsystem::Get(this);return Subtitles && Subtitles->GetActiveText().EqualTo(MiningText::Get(TEXT("Museum.Swap.NoSpace")));};
+ Check(HasSpaceWarning(),TEXT("blocked player growth explains the space requirement with a subtitle"));
  Check(Thoughts[0]==Find(10) && Thoughts[1]==Find(9) && !bEditing,TEXT("rejected quick swap preserves both thoughts without opening mouse editing"));
  Pawn->SetActorLocation(RoomPoint(FVector(1650,40,25)));Exchange(5,7);Exchange(5,6);
  Check(bPressure && !bPower && !bRewardUnlocked,TEXT("heavy block tips balance; balance alone does not unlock prize"));
@@ -84,7 +87,11 @@ FString AWenSiMirrorPuzzle::ValidateMirrorPuzzle()
  Check(Button && FMath::IsNearlyEqual(Button->GetActorLocation().Z-GetActorLocation().Z,18.f,.1f),TEXT("reset releases the raised red button"));
  Pawn->SetActorLocation(RoomPoint(FVector(-550,0,89)));PC->SetControlRotation((Find(3)->GetActorLocation()-RoomPoint(FVector(-550,0,154))).Rotation());PC->PlayerCameraManager->UpdateCamera(.016f);Tick(.016f);
  Check(!Aim.IsValid(),TEXT("remote thinking is rejected"));
- Pawn->SetActorLocation(RoomPoint(FVector(-450,-200,89)));PC->SetControlRotation((Find(3)->GetActorLocation()-RoomPoint(FVector(-450,-200,154))).Rotation());PC->PlayerCameraManager->UpdateCamera(.016f);Tick(.016f);Think();
+ Pawn->SetActorLocation(RoomPoint(FVector(-450,-200,89)));
+ PC->PlayerCameraManager->UpdateCamera(.016f);
+ FVector NearEye;FRotator NearView;PC->GetPlayerViewPoint(NearEye,NearView);
+ PC->SetControlRotation((Find(3)->TetherSelection->GetComponentLocation()-NearEye).Rotation());
+ PC->PlayerCameraManager->UpdateCamera(.016f);Tick(.016f);Think();
  Check(Thoughts[0].IsValid() && Thoughts[0]->Kind==3,TEXT("nearby aimed exhibit can be thought about"));
  for(int32 Kind:{1,7})
  {
@@ -158,7 +165,7 @@ FString AWenSiMirrorPuzzle::ValidateMirrorPuzzle()
  Thoughts[0]=Metal;Thoughts[1]=Ball;const auto BeforeMetal=Metal->GetActorTransform();
  const bool GrowthRejected=!SwapWords(0,1);
  Check(GrowthRejected && Metal->Word==EWenSiMirrorWord::Conductive && Ball->Word==EWenSiMirrorWord::Big && Metal->GetActorTransform().Equals(BeforeMetal),TEXT("obstructed exhibit growth rejects both words without moving or scaling either side"));
- Check(USubtitleSubsystem::Get(this) && USubtitleSubsystem::Get(this)->GetActiveText().ToString()==TEXT("空间不足 调整站位再试试吧"),TEXT("blocked exhibit growth displays the same space feedback"));
+ Check(HasSpaceWarning(),TEXT("blocked exhibit growth displays the same space feedback"));
  Obstacle->Destroy();
  Check(SwapWords(0,1) && Metal->Word==EWenSiMirrorWord::Big,TEXT("the same exhibit can grow when the blocking geometry is removed"));
  ResetPuzzle();

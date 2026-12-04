@@ -115,7 +115,10 @@ void ABrainMiningPlayerController::BeginPlay()
 		if (auto* Viewport = GetWorld()->GetGameViewport())
 		{
 			MobileTouchControls = SNew(SMobileTouchControls).OwnerController(this);
-            MobileTouchLayer = SNew(SSafeZone).Visibility(EVisibility::SelfHitTestInvisible)[MobileTouchControls.ToSharedRef()];
+            auto TouchOverlay=SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
+            TouchOverlay->AddSlot()[MobileTouchControls.ToSharedRef()];
+            if(MiningGUI)TouchOverlay->AddSlot()[MiningGUI->MakeTouchPickupLayer()];
+            MobileTouchLayer = SNew(SSafeZone).Visibility(EVisibility::SelfHitTestInvisible)[TouchOverlay];
 			Viewport->AddViewportWidgetContent(MobileTouchLayer.ToSharedRef(), 0);
             MobileToolbar = MiningMobileUI::MakeToolbar(this);
             Viewport->AddViewportWidgetContent(MobileToolbar.ToSharedRef(), 2000);
@@ -339,7 +342,7 @@ void ABrainMiningPlayerController::HandleMobileInteract()
     for (TActorIterator<AMiningTreasureField> It(GetWorld()); It; ++It)
         if (It->IsAreaActive() && It->CollectTarget(this)) return;
 	if (IsPaused() || IsMoveInputIgnored() || IsLookInputIgnored() || bUpgradeMenuHeld) return;
-	InputKey(FInputKeyEventArgs::CreateSimulated(EKeys::E, IE_Pressed, 1.f));
+	TriggerMobileKey(EKeys::E);
 }
 
 void ABrainMiningPlayerController::HandleMobilePrimary()
@@ -402,8 +405,8 @@ void ABrainMiningPlayerController::HandleMobileMap()
 
 void ABrainMiningPlayerController::HandleMobileCatalogue()
 {
-	if (AMiningExhibitHall::Find(GetWorld())) TriggerMobileKey(EKeys::C);
-	else TriggerMobileKey(EKeys::Tab);
+	if (MiningMobileUI::CanOpenCollection(this))
+        GetGameInstance()->GetSubsystem<UMiningExperienceSubsystem>()->OpenCollection();
 }
 
 void ABrainMiningPlayerController::HandleMobileBack()
@@ -429,8 +432,7 @@ void ABrainMiningPlayerController::HandleMobileEdit()
 	for (TActorIterator<AWenSiMirrorPuzzle> It(GetWorld()); It; ++It)
 		if (It->bAreaActive)
 		{
-			if (It->bEditing) It->ToggleEdit();
-			else It->SwapThoughts();
+			It->SwapThoughts();
 			return;
 		}
 	for (TActorIterator<AWenSiPuzzle> It(GetWorld()); It; ++It)
@@ -689,6 +691,11 @@ void ABrainMiningPlayerController::SetUpgradeMenuHeld(bool bHeld)
 void ABrainMiningPlayerController::OnApplicationActivationChanged(bool bActive)
 {
 	if (!bActive) { SetUpgradeMenuHeld(false); ResetMobileInput(); }
+}
+
+bool ABrainMiningPlayerController::IsMobileInteractHeld() const
+{
+    return MobileTouchControls.IsValid() && MobileTouchControls->IsInteractHeld();
 }
 
 void ABrainMiningPlayerController::ResetMobileInput()

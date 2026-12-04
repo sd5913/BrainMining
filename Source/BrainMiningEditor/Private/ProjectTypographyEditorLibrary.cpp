@@ -198,6 +198,42 @@ bool UProjectTypographyEditorLibrary::InstallProjectFonts()
 }
 
 
+bool UProjectTypographyEditorLibrary::InstallTouchPromptFont()
+{
+    const FString Source = FPaths::ProjectDir() / TEXT("SourceAssets/Fonts/BrainMiningTouchIcons.ttf");
+    TArray<uint8> Bytes;
+    if (!FFileHelper::LoadFileToArray(Bytes, *Source) || Bytes.IsEmpty()) return false;
+    auto* Face = Asset<UFontFace>(TEXT("FF_TouchPromptIcons"));
+    Face->Modify();
+    Face->SourceFilename = TEXT("SourceAssets/Fonts/BrainMiningTouchIcons.ttf");
+    Face->LoadingPolicy = EFontLoadingPolicy::Inline;
+    Face->LayoutMethod = EFontLayoutMethod::Metrics;
+    Face->FontFaceData->SetData(MoveTemp(Bytes));
+    Face->CacheSubFaces();
+    Face->PostEditChange();
+    if (!Save(Face)) return false;
+
+    for (const TCHAR* Weight : {TEXT("Medium"), TEXT("Bold")})
+    {
+        const FString Path = FString(TEXT("/Game/Fonts/F_SourceHanSansCN_")) + Weight;
+        auto* Font = LoadObject<UFont>(nullptr, *Path);
+        if (!Font) return false;
+        Font->Modify();
+        auto& Composite = Font->GetMutableInternalCompositeFont();
+        const FName Label(TEXT("Mobile HUD icons"));
+        Composite.SubTypefaces.RemoveAll([&Label](const FCompositeSubFont& Sub){ return Sub.EditorName == Label; });
+        auto& Icons = Composite.SubTypefaces.AddDefaulted_GetRef();
+        Icons.EditorName = Label;
+        Icons.CharacterRanges.Add(FInt32Range(0xE900, 0xE910));
+        auto& Entry = Icons.Typeface.Fonts.AddDefaulted_GetRef();
+        Entry.Name = Weight;
+        Entry.Font = FFontData(Face);
+        Composite.MakeDirty();
+        if (!Save(Font)) return false;
+    }
+    return true;
+}
+
 bool UProjectTypographyEditorLibrary::InstallCreditsFonts()
 {
     for(const bool English:{false,true})

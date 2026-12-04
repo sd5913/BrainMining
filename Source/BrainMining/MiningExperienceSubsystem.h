@@ -36,6 +36,7 @@ public:
     bool OpenMobileDeveloperMenu();
     UFUNCTION(BlueprintCallable) bool JumpToCollectible(int32 ItemId);
     UFUNCTION(BlueprintCallable) void OpenPauseCollection();
+    void OpenCollection();
     UFUNCTION(BlueprintCallable) void RequestQuitConfirmation();
     UFUNCTION(BlueprintCallable) void CancelQuitConfirmation();
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly) bool bQuitConfirmation=false;
@@ -51,7 +52,7 @@ public:
     static TArray<FString> MapPaths();
 private:
     friend class FMiningMobileLifecycleTest;
-    bool BuildMenu(bool bDeveloper);
+    bool BuildMenu(bool bDeveloper, bool bFromPause=false);
     void CaptureMenuInput(APlayerController* Controller);
     void RestoreMenuInput(APlayerController* Controller);
     void OnWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources);

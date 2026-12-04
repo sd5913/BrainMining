@@ -79,6 +79,8 @@ public:
     UFUNCTION(BlueprintPure) bool HasSave() const;
     UFUNCTION(BlueprintCallable) bool SaveProgress();
     UFUNCTION(BlueprintCallable) bool LoadProgress();
+    virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    void SaveBeforeBackground();
     bool BeginEndingCheckpoint();
     void StartNewGame(bool bKeepCollection=false);
     TArray<int32> GetCollectionProgress() const;

@@ -94,6 +94,7 @@ protected:
     friend class UMiningSaveSubsystem;
 	virtual void InitializeForPlay();
 	void CommitMesh(UE::Geometry::FDynamicMesh3&& Mesh);
+	void NotifyExcavation(const FBox& Dirty);
 	bool MineCutter(FVector WorldCenter, float WorldRadius, const UE::Geometry::FDynamicMesh3* WorldCutter);
 	bool bUseProceduralCutFallback = false;
 

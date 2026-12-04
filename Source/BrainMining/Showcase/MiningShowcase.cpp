@@ -1,4 +1,6 @@
 #include "Showcase/MiningShowcase.h"
+#include "MiningLocalizationSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "Showcase/MiningTreasure.h"
 #include "MiningEncounterPlayer.h"
 #include "MiningCharacterMovementComponent.h"
@@ -60,8 +62,8 @@ AMiningShowcaseController::AMiningShowcaseController()
 }
 AMiningShowcaseDirector* AMiningShowcaseController::GetDirector() const
 {
-    for (TActorIterator<AMiningShowcaseDirector> Director(GetWorld()); Director; ++Director) return *Director;
-    return nullptr;
+    TActorIterator<AMiningShowcaseDirector> Director(GetWorld());
+    return Director ? *Director : nullptr;
 }
 void AMiningShowcaseController::BeginPlay()
 {
@@ -144,9 +146,12 @@ AMiningShowcaseController* AMiningShowcaseDirector::Player() const { return Cast
 void AMiningShowcaseDirector::BeginPlay()
 {
     Super::BeginPlay();
-    Status = FText::FromString(TEXT("选择一个展区，或关闭目录后走近展台按 E。"));
+    Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.ChooseArea")) : FText::FromString(TEXT("选择一个展区，或关闭目录后走近展台按 E。")));
     if (bContinuousLayout)
-        for (TActorIterator<AMiningTreasureField> Field(GetWorld()); Field; ++Field) { TreasureField = *Field; break; }
+    {
+        TActorIterator<AMiningTreasureField> Field(GetWorld());
+        if (Field) TreasureField = *Field;
+    }
     if (Player())
     {
         Widget = CreateWidget<UMiningShowcaseWidget>(Player());
@@ -211,7 +216,7 @@ void AMiningShowcaseDirector::ToggleMenu()
     if (bBusy) return;
     if (ActiveIndex != INDEX_NONE)
     {
-        Status = FText::FromString(TEXT("F8 返回大厅选择其他展区；F5 重新开始当前展区。"));
+        Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.OtherExhibits")) : FText::FromString(TEXT("F8 返回大厅选择其他展区；F5 重新开始当前展区。")));
         return;
     }
     SetMenuOpen(!bMenuOpen);
@@ -380,7 +385,7 @@ void AMiningShowcaseDirector::ActivateLoadedExhibit()
     Transition = ETransition::None;
     bBusy = false;
     Visited.Add(Exhibits[ActiveIndex].Id);
-    Status = FText::FromString(TEXT("F5 重新体验  ·  F8 返回大厅  ·  各展区进度独立"));
+    Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.Separate")) : FText::FromString(TEXT("F5 重新体验  ·  F8 返回大厅  ·  各展区进度独立")));
     if (auto* Subtitles = USubtitleSubsystem::Get(this)) Subtitles->PlaySegment(Exhibits[ActiveIndex].SubtitleId);
     UE_LOG(LogTemp, Display, TEXT("SHOWCASE_ACTIVE %s"), *Exhibits[ActiveIndex].Id.ToString());
 }
@@ -411,7 +416,7 @@ void AMiningShowcaseDirector::ReportCompletion(FName Id)
 {
     Completed.Add(Id);
     if (bContinuousLayout) { Status = FText::FromString(TEXT("本区已完成。沿步道继续探索，进度会保留。")); return; }
-    Status = FText::FromString(TEXT("本展区已完成！F5 可重新体验，F8 返回大厅。"));
+    Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.Complete")) : FText::FromString(TEXT("本展区已完成！F5 可重新体验，F8 返回大厅。")));
 }
 void AMiningShowcaseDirector::OnEchoCompleted(FName Id)
 {
@@ -419,7 +424,7 @@ void AMiningShowcaseDirector::OnEchoCompleted(FName Id)
     bEchoTransferPending = !bContinuousLayout;
 }
 void AMiningShowcaseDirector::OnCardCompleted(FName Id) { if (Exhibits.IsValidIndex(ActiveIndex)) ReportCompletion(Exhibits[ActiveIndex].Id); }
-void AMiningShowcaseDirector::OnCardReward(FName Id) { Status = FText::FromString(bContinuousLayout ? TEXT("已领取卡牌演示奖励。按 Q 离座，沿步道继续探索。") : TEXT("已领取卡牌房的演示奖励（不计入收集图鉴）。F8 返回大厅。")); }
+void AMiningShowcaseDirector::OnCardReward(FName Id) { Status = MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.CardReward")) : FText::FromString(bContinuousLayout ? TEXT("已领取卡牌演示奖励。按 Q 离座，沿步道继续探索。") : TEXT("已领取卡牌房的演示奖励（不计入收集图鉴）。F8 返回大厅。")); }
 void AMiningShowcaseDirector::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);

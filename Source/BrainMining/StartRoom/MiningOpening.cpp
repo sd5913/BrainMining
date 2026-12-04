@@ -97,6 +97,7 @@ TSharedRef<SWidget> UMiningOpeningMenu::RebuildWidget()
         if(Opening.IsValid())Perspective->SetTextureParameterValue(TEXT("Logo"),Opening->TitleTexture);
         TitleImage->SetBrushFromMaterial(Perspective);
     }
+    Fit->SetVisibility(ESlateVisibility::HitTestInvisible);
     auto* Column=WidgetTree->ConstructWidget<UVerticalBox>();
     auto* CanvasSlot=Canvas->AddChildToCanvas(Column);
     const auto* Saves=GetGameInstance()->GetSubsystem<UMiningSaveSubsystem>();
@@ -108,19 +109,19 @@ TSharedRef<SWidget> UMiningOpeningMenu::RebuildWidget()
     auto AddButton=[&](const TCHAR* Name,const TCHAR* Label,float Angle,float Shear,float Offset)
     {
         auto* Box=WidgetTree->ConstructWidget<USizeBox>();Box->SetWidthOverride(240);Box->SetHeightOverride(62);
-        auto* Row=Column->AddChildToVerticalBox(Box);Row->SetPadding(FMargin(0,12));
+        auto* Row=Column->AddChildToVerticalBox(Box);Row->SetPadding(FMargin(28+Offset,12,28-Offset,12));
         auto* Button=WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(),Name);Box->AddChild(Button);
         FButtonStyle Style;
         FSlateBrush Empty;Empty.DrawAs=ESlateBrushDrawType::NoDrawType;
         Style.SetNormal(Empty).SetHovered(Empty).SetPressed(Empty);
         Style.SetNormalPadding(FMargin(0)).SetPressedPadding(FMargin(0));MiningUISounds::Apply(Style);Button->SetStyle(Style);
         Button->SetRenderTransformPivot(FVector2D(.5f,.5f));
-        Button->SetRenderTransformAngle(Angle);
-        Button->SetRenderShear(FVector2D(Shear,0));
-        Button->SetRenderTranslation(FVector2D(Offset,0));
-        auto* Text=WidgetTree->ConstructWidget<UTextBlock>();Text->SetText(MiningText::Get(Label));
+        auto* Text=WidgetTree->ConstructWidget<UTextBlock>();Text->SetVisibility(ESlateVisibility::HitTestInvisible);Text->SetText(MiningText::Get(Label));
         Text->SetFont(BrainMiningFonts::Title(36));Text->SetColorAndOpacity(FSlateColor(FLinearColor(.94f,.95f,.91f)));
         Text->SetShadowColorAndOpacity(FLinearColor(.035f,.018f,.012f,.65f));Text->SetShadowOffset(FVector2D(2,3));
+        Text->SetRenderTransformAngle(Angle);
+        Text->SetRenderShear(FVector2D(Shear,0));
+
         Button->AddChild(Text);
         return Button;
     };
@@ -157,9 +158,11 @@ void UMiningOpeningMenu::NativeTick(const FGeometry& Geometry,float Dt)
         // the hover animation before the pointer ever reaches the button.
         const float Target=Button->IsPressed()?.96f:(Button->IsHovered()?1.12f:(Navigated?1.07f:1.f));
         Scale=FMath::FInterpTo(Scale,Target,Dt,Button->IsPressed()?18.f:10.f);
-        Button->SetRenderScale(FVector2D(Scale));
         if(auto* Label=Cast<UTextBlock>(Button->GetContent()))
+        {
+            Label->SetRenderScale(FVector2D(Scale));
             Label->SetColorAndOpacity(FSlateColor(Button->IsHovered()||Navigated?FLinearColor::White:FLinearColor(.94f,.95f,.91f)));
+        }
     };
     AnimateButton(ContinueButton,ContinueScale);
     AnimateButton(StartButton,StartScale);

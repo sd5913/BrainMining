@@ -1,11 +1,13 @@
 #include "MobileTouchControls.h"
 #include "MobileUIWidgets.h"
+#include "MiningGUIWidgets.h"
 #include "MiningComponent.h"
 #include "MiningBombToolComponent.h"
 #include "MiningCharacterMovementComponent.h"
 #include "EndingEmergence.h"
 #include "MiningExperienceSubsystem.h"
 #include "MiningWalletSubsystem.h"
+#include "MiningProgressionComponent.h"
 #include "MiningInteractionHUDWidget.h"
 #include "StartRoom/MiningOpening.h"
 #include "Engine/GameInstance.h"
@@ -20,6 +22,19 @@
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/SWidget.h"
+
+namespace
+{
+    const FVector2D WalletOrigin(48.f, 32.f);
+    constexpr float WalletHeight = 64.f;
+    constexpr float UpgradeSlotWidth = 60.f;
+    constexpr float CollectionGap = 12.f;
+
+    float WalletWidth(const UMiningWalletSubsystem* Wallet)
+    {
+        return !Wallet || Wallet->UsesMineralInventory() ? 400.f : 190.f;
+    }
+}
 
 void SMobileTouchControls::Construct(const FArguments& InArgs)
 {
@@ -49,6 +64,8 @@ float SMobileTouchControls::GetButtonRadius(EButton Button, const FVector2D& Siz
 
 float SMobileTouchControls::GetButtonHitRadius(EButton Button, const FVector2D& Size) const
 {
+    if (Button == EButton::Upgrade) return UpgradeSlotWidth * .5f * GetUiScale(Size);
+    if (Button == EButton::Catalogue) return WalletHeight * .55f * GetUiScale(Size);
     const float BaseRadius = Button == EButton::Mine || Button == EButton::Primary ? 84.f : 58.f;
     return BaseRadius * GetUiScale(Size);
 }
@@ -71,14 +88,20 @@ FVector2D SMobileTouchControls::GetButtonCenter(EButton Button, const FVector2D&
     case EButton::Drill: return FVector2D(Left, Lower);
     case EButton::Jetpack: return FVector2D(Left, Upper);
     case EButton::Interact: return FVector2D(FarLeft, Lower);
-    case EButton::Upgrade: return FVector2D(Extra, Upper);
     case EButton::Primary: return FVector2D(Right, Lower);
     case EButton::Confirm: return FVector2D(Right, Lower);
     case EButton::Reset: return FVector2D(Extra, Upper);
     case EButton::ThoughtLeft: return FVector2D(Extra, Upper);
     case EButton::ThoughtRight: return FVector2D(FarLeft, Upper);
     case EButton::Map: return FVector2D(FarLeft, Upper3);
-    case EButton::Catalogue: return FVector2D(Extra, Upper3);
+    case EButton::Upgrade:
+    case EButton::Catalogue:
+    {
+        const auto* Wallet = OwnerController.IsValid() && OwnerController->GetGameInstance()
+            ? OwnerController->GetGameInstance()->GetSubsystem<UMiningWalletSubsystem>() : nullptr;
+        const float ButtonOffset = Button == EButton::Upgrade ? UpgradeSlotWidth * .5f : UpgradeSlotWidth + CollectionGap + WalletHeight * .5f;
+        return (WalletOrigin + FVector2D(WalletWidth(Wallet) + ButtonOffset, WalletHeight * .5f)) * Scale;
+    }
     case EButton::Back: return FVector2D(Right, Upper2);
     case EButton::Edit: return FVector2D(FarLeft, Upper2);
     default: return FVector2D::ZeroVector;
@@ -189,6 +212,8 @@ bool SMobileTouchControls::IsButtonVisible(EButton Button) const
     case EButton::Bomb:
     case EButton::Drill:
         return bExploring && OwnerController->IsMiningGUIEnabled() && !OwnerController->IsMobileActionVisible() && !OwnerController->IsMobileConfirmVisible();
+    case EButton::Upgrade: return bExploring && OwnerController->IsMobileUpgradeVisible();
+    case EButton::Catalogue: return bExploring && OwnerController->IsMiningGUIEnabled();
     case EButton::Jetpack: return bExploring;
     case EButton::Primary: return !OwnerController->IsPaused() && OwnerController->IsMobileActionVisible();
     case EButton::Confirm: return false;
@@ -226,6 +251,10 @@ FName SMobileTouchControls::GetButtonIcon(EButton Button) const
 FReply SMobileTouchControls::HandlePointerStarted(const FGeometry& MyGeometry, int32 PointerIndex, const FVector2D& LocalPosition)
 {
     if (!OwnerController.IsValid()) return FReply::Unhandled();
+    // A focus change can consume the up event. Android may then reuse the same
+    // pointer ID for a fresh contact on a different button.
+    if (ButtonLastPositions.Contains(PointerIndex) || JoystickPointer == PointerIndex || LookPointer == PointerIndex)
+        HandlePointerEnded(PointerIndex);
     const FVector2D Size = MyGeometry.GetLocalSize();
     const EButton Buttons[] = { EButton::Mine, EButton::Bomb, EButton::Drill, EButton::Jetpack, EButton::Interact, EButton::Upgrade,
         EButton::Primary, EButton::Confirm, EButton::Reset, EButton::ThoughtLeft, EButton::ThoughtRight,
@@ -325,7 +354,7 @@ void SMobileTouchControls::ApplyPointerLook(const FVector2D& Delta, const FVecto
     OwnerController->HandleMobileLook(AppliedDelta / ShortSide);
 }
 
-FReply SMobileTouchControls::HandlePointerEnded(int32 PointerIndex)
+FReply SMobileTouchControls::HandlePointerEnded(int32 PointerIndex, bool bReleasedOverUpgrade)
 {
     if (PointerIndex == ButtonLookPointer)
     {
@@ -355,6 +384,8 @@ FReply SMobileTouchControls::HandlePointerEnded(int32 PointerIndex)
             GetButtonPointer(Button) = -1;
             ButtonLastPositions.Remove(PointerIndex);
             SetButtonPressed(Button, false);
+            if (Button == EButton::Upgrade && bReleasedOverUpgrade && OwnerController.IsValid() && IsButtonVisible(Button))
+                OwnerController->HandleMobileUpgrade();
             return FReply::Handled();
         }
     }
@@ -400,7 +431,6 @@ void SMobileTouchControls::SetButtonPressed(EButton Button, bool bPressed)
         if (bPressed) OwnerController->HandleMobileInteract();
         break;
     case EButton::Upgrade:
-        if (bPressed) OwnerController->HandleMobileUpgrade();
         break;
     case EButton::Primary:
         if (bPressed) OwnerController->HandleMobilePrimary();
@@ -451,7 +481,7 @@ FReply SMobileTouchControls::OnTouchMoved(const FGeometry& MyGeometry, const FPo
 
 FReply SMobileTouchControls::OnTouchEnded(const FGeometry& MyGeometry, const FPointerEvent& Event)
 {
-    return HandlePointerEnded(static_cast<int32>(Event.GetPointerIndex()));
+    return HandlePointerEnded(static_cast<int32>(Event.GetPointerIndex()), IsInsideButton(EButton::Upgrade, MyGeometry.AbsoluteToLocal(Event.GetScreenSpacePosition()), MyGeometry.GetLocalSize()));
 }
 
 FReply SMobileTouchControls::OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& Event)
@@ -468,12 +498,14 @@ FReply SMobileTouchControls::OnMouseMove(const FGeometry& MyGeometry, const FPoi
 FReply SMobileTouchControls::OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& Event)
 {
     if (Event.GetEffectingButton() != EKeys::LeftMouseButton) return FReply::Unhandled();
-    return HandlePointerEnded(0);
+    return HandlePointerEnded(0, IsInsideButton(EButton::Upgrade, MyGeometry.AbsoluteToLocal(Event.GetScreenSpacePosition()), MyGeometry.GetLocalSize()));
 }
 
 void SMobileTouchControls::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
     SLeafWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+    if (OwnerController.IsValid() && OwnerController->MiningGUI)
+        OwnerController->MiningGUI->TickTouchPickup(AllottedGeometry, GetButtonCenter(EButton::Catalogue, AllottedGeometry.GetLocalSize()), IsButtonVisible(EButton::Catalogue), InDeltaTime);
     if (OwnerController.IsValid() && OwnerController->IsPaused()) ResetInput();
     if (OwnerController.IsValid() && !OwnerController->IsMobileMoveEnabled()) ReleaseJoystick();
     if (OwnerController.IsValid() && !OwnerController->IsMobileLookEnabled())
@@ -482,7 +514,7 @@ void SMobileTouchControls::Tick(const FGeometry& AllottedGeometry, const double 
         LookPendingDelta = ButtonLookPendingDelta = FVector2D::ZeroVector;
         bLookDragging = bButtonLookDragging = false;
     }
-    for (const EButton Button : {EButton::Mine, EButton::Jetpack})
+    for (const EButton Button : {EButton::Mine, EButton::Jetpack, EButton::Interact, EButton::Edit})
     {
         int32& Pointer = GetButtonPointer(Button);
         if (Pointer != -1 && !IsButtonVisible(Button))
@@ -545,11 +577,11 @@ void SMobileTouchControls::DrawButton(FSlateWindowElementList& OutDrawElements, 
     bool bAvailable = bParentEnabled;
     if (Button == EButton::Drill) bAvailable &= Mining && Mining->IsDrillUnlocked() && (Mining->bInfiniteDrillEnergy || Mining->DrillEnergy > 0);
     if (Button == EButton::Bomb) bAvailable &= Bomb && Bomb->IsSkillUnlocked() && (!Bomb->bUseInventory || Bomb->BombCount > 0);
-    const bool bHighlighted = Button == EButton::Mine || Button == EButton::Primary || Button == EButton::Confirm
+    const bool bHighlighted = Button == EButton::Primary || Button == EButton::Confirm
         || (Button == EButton::Drill && Mining && Mining->bDrillMode)
         || (Button == EButton::Interact && OwnerController.IsValid() && OwnerController->InteractionHUD && !OwnerController->InteractionHUD->InteractionAction.IsEmpty());
     FLinearColor Surface = bHighlighted ? Gold() : Ink();
-    if (IsButtonPressed(Button)) Surface = Gold() * .78f;
+    if (IsButtonPressed(Button)) Surface = Gold();
     Surface.A = bAvailable ? .92f : .55f;
     const FLinearColor Foreground = (bHighlighted || IsButtonPressed(Button) ? Ink() : Cream()).CopyWithNewOpacity(bAvailable ? 1.f : .4f);
     const auto Box = [&](int32 Layer, FName Name, FVector2D Position, FVector2D Extent, FLinearColor Color)
@@ -606,8 +638,34 @@ int32 SMobileTouchControls::OnPaint(const FPaintArgs& Args, const FGeometry& All
         const auto* Wallet = Player->GetGameInstance()->GetSubsystem<UMiningWalletSubsystem>();
         if (Wallet)
         {
-            const FVector2D Position(48 * Scale, 32 * Scale);
-            FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(FVector2D(Wallet->UsesMineralInventory() ? 400 : 190, 64) * Scale, FSlateLayoutTransform(Position)), Brush(TEXT("panel")), ESlateDrawEffect::None, Ink().CopyWithNewOpacity(.8f));
+            const FVector2D Position = WalletOrigin * Scale;
+            FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(FVector2D(WalletWidth(Wallet) + UpgradeSlotWidth, WalletHeight) * Scale, FSlateLayoutTransform(Position)), Brush(TEXT("panel")), ESlateDrawEffect::None, Ink().CopyWithNewOpacity(.8f));
+            if (IsButtonVisible(EButton::Upgrade))
+            {
+                const FVector2D Center = GetButtonCenter(EButton::Upgrade, Size);
+                const auto* Progression = Player->GetPawn()->FindComponentByClass<UMiningProgressionComponent>();
+                const bool Ready = Progression && Progression->CanUpgradePickaxe();
+                const FVector2D TileSize(46.f * Scale);
+                const FVector2D IconSize(30.f * Scale);
+                if (Ready)
+                {
+                    const FVector2D GlowSize(60.f * Scale);
+                    const float Alpha = .84f + .16f * FMath::Sin(FPlatformTime::Seconds() * 3.2);
+                    FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(GlowSize, FSlateLayoutTransform(Center - GlowSize * .5f)), Brush(TEXT("upgrade_glow")), ESlateDrawEffect::None, Gold().CopyWithNewOpacity(Alpha));
+                }
+                const bool Pressed = IsButtonPressed(EButton::Upgrade);
+                const FLinearColor Tile = Pressed ? Gold() : Ink();
+                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(TileSize, FSlateLayoutTransform(Center - TileSize * .5f)), Brush(TEXT("panel")), ESlateDrawEffect::None, Tile);
+                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(IconSize, FSlateLayoutTransform(Center - IconSize * .5f)), Brush(TEXT("hud_upgrade")), ESlateDrawEffect::None, Pressed ? Ink() : Cream());
+            }
+            if (IsButtonVisible(EButton::Catalogue))
+            {
+                const FVector2D Center = GetButtonCenter(EButton::Catalogue, Size);
+                const FVector2D TileSize(WalletHeight * Scale);
+                const FVector2D IconSize(42.f * Scale);
+                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(TileSize, FSlateLayoutTransform(Center - TileSize * .5f)), Brush(TEXT("panel")), ESlateDrawEffect::None, Ink().CopyWithNewOpacity(.8f));
+                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(IconSize, FSlateLayoutTransform(Center - IconSize * .5f)), Brush(TEXT("collection")), ESlateDrawEffect::None, Cream());
+            }
             const EMiningMineral Types[] = {EMiningMineral::Copper, EMiningMineral::Iron, EMiningMineral::Malachite, EMiningMineral::Diamond};
             const FLinearColor Colors[] = {FLinearColor::FromSRGBColor(FColor(223,161,117)), FLinearColor::FromSRGBColor(FColor(185,183,173)), Teal(), FLinearColor::FromSRGBColor(FColor(167,212,222))};
             const int32 Count = Wallet->UsesMineralInventory() ? 4 : 1;

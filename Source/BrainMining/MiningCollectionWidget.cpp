@@ -156,11 +156,14 @@ void UMiningCollectionWidget::NativeConstruct()
     if(auto* Description=Cast<URichTextBlock>(GetWidgetFromName(TEXT("ItemDescription"))))
     {
         Description->SetJustification(ETextJustify::Left);
-        if(auto* Styles=Description->GetTextStyleSet())
+        if(auto* Styles=Description->GetTextStyleSet(); Styles && Styles->GetOuter()!=Description)
             if(const auto* Quote=Styles->FindRow<FRichTextStyleRow>(TEXT("Quote"),TEXT("Collection quote"),false))
             {
                 const FRichTextStyleRow Original=*Quote;
                 auto* LocalStyles=DuplicateObject<UDataTable>(Styles,Description);
+                // Only this widget owns the fitted styles. A standalone copy keeps its preview world alive.
+                LocalStyles->ClearFlags(RF_Standalone | RF_Public);
+                LocalStyles->SetFlags(RF_Transient);
                 for(int32 Size=Original.TextStyle.Font.Size-1;Size>=FMath::CeilToInt(Original.TextStyle.Font.Size*.82f);--Size)
                 {
                     auto Row=Original;Row.TextStyle.Font.Size=Size;
@@ -257,6 +260,7 @@ void UMiningCollectionWidget::RefreshCollection()
     else if(auto* PlainText=Cast<UTextBlock>(GetWidgetFromName(TEXT("ItemDescription"))))PlainText->SetText(FText::FromString(Description));
     if(auto* W=GetWidgetFromName(TEXT("PreviewHelp")))W->SetVisibility(ESlateVisibility::Collapsed);
     const auto Ids=Collection->CatalogueIds();
+    CurrentPage=FMath::Max(0,Ids.IndexOfByKey(Id))/4;
     const int32 Page=CurrentPage;
     for(int32 I=0;I<FMath::DivideAndRoundUp(AMiningCollectible::ItemTypeCount,4);++I)
         if(auto* Segment=Cast<UImage>(GetWidgetFromName(FName(*FString::Printf(TEXT("PageIndicator%d"),I)))))

@@ -57,19 +57,23 @@ void AWenSiMirrorExhibit::UpdateConductive(float Dt)
  const bool Active=Word==EWenSiMirrorWord::Conductive && !IsHidden();
  if(!Active){for(auto Arc:ConductiveArcs)Arc->SetVisibility(false);return;}
  ConductiveClock+=Dt;
- if(ConductiveFX && !ConductiveFX->IsActive())ConductiveFX->Activate(true);
+ const bool ReflectedMiner=Kind==10 || Kind==11;
+ if(ReflectedMiner && !MirrorPresence)return;
+ if(!ReflectedMiner && ConductiveFX && !ConductiveFX->IsActive())ConductiveFX->Activate(true);
  if(ConductiveArcs.IsEmpty())
  {
   auto Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
   auto Material=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/WenSi/Mirror/Materials/M_ConductiveArc"));
   for(int32 I=0;I<18;++I)
   {
-   auto Arc=NewObject<UStaticMeshComponent>(this);Arc->SetupAttachment(RootComponent);Arc->SetStaticMesh(Cylinder);
+   auto* EffectOwner=ReflectedMiner?MirrorPresence.Get():this;
+   auto Arc=NewObject<UStaticMeshComponent>(EffectOwner);Arc->SetupAttachment(EffectOwner->GetRootComponent());
+   Arc->SetVisibleInSceneCaptureOnly(ReflectedMiner);Arc->SetStaticMesh(Cylinder);
    Arc->SetCollisionEnabled(ECollisionEnabled::NoCollision);Arc->SetCastShadow(false);Arc->SetMaterial(0,Material);Arc->RegisterComponent();ConductiveArcs.Add(Arc);
   }
  }
  FBox Box(ForceInit);
- for(auto Part:Parts)if(Part->IsVisible() && Part->GetStaticMesh())Box+=Part->Bounds.GetBox();
+ for(auto Part:(ReflectedMiner?PresenceParts:Parts))if(Part->IsVisible() && Part->GetStaticMesh())Box+=Part->Bounds.GetBox();
  if(!Box.IsValid)return;
  const FVector C=Box.GetCenter(),E=Box.GetExtent()+FVector(3.f);
  const int32 Pulse=FMath::FloorToInt(ConductiveClock*9.f);

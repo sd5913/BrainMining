@@ -48,6 +48,17 @@ namespace MiningMenuStyle
             MiningUISounds::Apply(S);return S;}();
         return &Style;
     }
+    inline TSharedRef<SWidget> SwitchTrack(TAttribute<bool> Enabled)
+    {
+        const FSlateBrush* Solid=FCoreStyle::Get().GetBrush("WhiteBrush");
+        return SNew(SBox).WidthOverride(58).HeightOverride(26).Visibility(EVisibility::HitTestInvisible)
+            [SNew(SBorder).BorderImage(Solid).Padding(2).BorderBackgroundColor(FLinearColor(.30f,.25f,.16f))
+                [SNew(SBorder).BorderImage(Solid).Padding_Lambda([Enabled](){return Enabled.Get()?FMargin(33,3,3,3):FMargin(3);})
+                    .BorderBackgroundColor_Lambda([Enabled](){return Enabled.Get()?Gold:FLinearColor(.09f,.09f,.08f);})
+                    .HAlign(HAlign_Left)
+                    [SNew(SBox).WidthOverride(18)[SNew(SBorder).Padding(0).BorderImage(Solid)
+                        .BorderBackgroundColor_Lambda([Enabled](){return Enabled.Get()?FLinearColor(.12f,.09f,.04f):Cream;})]]]];
+    }
     inline const FSliderStyle* Slider()
     {
         static FSliderStyle Style=[]()

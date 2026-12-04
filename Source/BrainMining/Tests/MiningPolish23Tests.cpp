@@ -39,7 +39,12 @@ bool FMiningPolishSaveTest::RunTest(const FString&)
     auto& Saved=Data->Meshes.AddDefaulted_GetRef();Saved.ActorKey=TEXT("Main:Rock");Saved.Cuts=3;Saved.Chunk=8;
     FMemoryWriter Writer(Saved.Data,true);Mesh.Serialize(Writer);Writer.Close();
     TArray<uint8> Bytes;TestTrue(TEXT("Serialize snapshot"),UGameplayStatics::SaveGameToMemory(Data,Bytes));
-    auto* Restored=Cast<UMiningSaveGame>(UGameplayStatics::LoadGameFromMemory(Bytes));
+    // Match the campaign writer: serialized bytes go into the platform slot,
+    // and the opening menu reads the typed object back from that slot.
+    const FString Slot = TEXT("QA_SaveRoundTrip_") + FGuid::NewGuid().ToString();
+    if (!TestTrue(TEXT("Write snapshot to disk"), UGameplayStatics::SaveDataToSlot(Bytes, Slot, 0))) return false;
+    auto* Restored=Cast<UMiningSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot, 0));
+    TestTrue(TEXT("Remove isolated test slot"), UGameplayStatics::DeleteGameInSlot(Slot, 0));
     if(!TestNotNull(TEXT("Snapshot loads"),Restored))return false;
     TestEqual(TEXT("Mineral balance"),Restored->Minerals.FindRef(EMiningMineral::Copper),17);
     TestEqual(TEXT("Upgrade level"),Restored->Upgrades[0],2);TestTrue(TEXT("Ability ownership"),Restored->Bomb);

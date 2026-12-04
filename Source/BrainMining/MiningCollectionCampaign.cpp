@@ -49,7 +49,8 @@ void AMiningCollectionField::SpawnAuthoredClues(const FMiningCollectionPlacement
             auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/CollectionPrototype/Materials/M_CollectionStainOverlay"));
             if(Base)
             {
-                ReagentStain=UMaterialInstanceDynamic::Create(Base,this);
+                auto* ReagentStain=UMaterialInstanceDynamic::Create(Base,this);
+                ReagentStains.Add(ReagentStain);
                 const FVector O=T.GetLocation(),F=T.GetRotation().GetForwardVector(),R=T.GetRotation().GetRightVector();
                 ReagentStain->SetVectorParameterValue(TEXT("Origin"),FLinearColor(O.X,O.Y,O.Z));
                 ReagentStain->SetVectorParameterValue(TEXT("Forward"),FLinearColor(F.X,F.Y,F.Z));
@@ -70,6 +71,7 @@ void AMiningCollectionField::SpawnAuthoredClues(const FMiningCollectionPlacement
         {
             auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/Campaign/Materials/M_CampaignStainedEarth"));
             auto* Stain=UMaterialInstanceDynamic::Create(Base,Rock);
+            ReagentStains.Add(Stain);
             const FVector F=T.GetRotation().GetForwardVector(),R=T.GetRotation().GetRightVector(),O=T.GetLocation();
             Stain->SetVectorParameterValue(TEXT("Origin"),FLinearColor(O.X,O.Y,O.Z));
             Stain->SetVectorParameterValue(TEXT("Forward"),FLinearColor(F.X,F.Y,F.Z));

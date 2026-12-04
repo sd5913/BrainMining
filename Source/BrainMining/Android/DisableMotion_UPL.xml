@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- UE 5.8 probes three motion sensors before it reads the bAllowIMU manifest
+       flag. Remove the unused input path from the generated Android game only. -->
+  <buildGradleAdditions>
+    <insert><![CDATA[
+def gameActivity = file('src/main/java/com/epicgames/unreal/GameActivity.java')
+// The separate Android File Server helper has its own unrelated GameActivity.
+if (rootProject.projectDir.name != 'AFSProject') {
+    def original = gameActivity.getText('UTF-8')
+    def source = original
+    def probes = [
+        'sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);',
+        'accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);',
+        'magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);',
+        'gyroscope = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE);'
+    ]
+    probes.each { lookup -> source = source.replace(lookup, '') }
+    source = source.replace('private boolean bAllowIMU = true;', 'private boolean bAllowIMU = false;')
+    // The JNI entry point must remain callable even though there is no manager.
+    source = source.replace('if(bAllowIMU != Enable)', 'if(sensorManager != null && bAllowIMU != Enable)')
+    if (source.contains('getDefaultSensor(') || source.contains('getSensorList(') ||
+        source.contains('Context.SENSOR_SERVICE') ||
+        !source.contains('if(sensorManager != null && bAllowIMU != Enable)')) {
+        throw new GradleException('Review UE Android motion initialization before packaging.')
+    }
+    if (original != source) gameActivity.write(source, 'UTF-8')
+}
+]]></insert>
+  </buildGradleAdditions>
+</root>

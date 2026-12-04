@@ -18,5 +18,6 @@ public:
     UFUNCTION(BlueprintPure) FText GetDisplayText() const;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UWidgetComponent> Surface;
 private:
+    bool IsFlightSign() const;
     void Refresh();
 };

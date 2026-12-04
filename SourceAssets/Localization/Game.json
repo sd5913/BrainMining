@@ -1249,6 +1249,11 @@
     "en": "Phew... what was I thinking about?",
     "zh-Hant": "呼，剛才想到什麼來著？"
   },
+  "UI.Tutorial.UpgradeReadyTouch": {
+    "zh-Hans": "材料充足！点 [[hud_upgrade]] 升级矿镐",
+    "en": "Materials ready! Tap [[hud_upgrade]] to upgrade your pickaxe.",
+    "zh-Hant": "材料充足！點 [[hud_upgrade]] 升級礦鎬"
+  },
   "UI.Tutorial.UpgradeReady": {
     "zh-Hans": "材料充足！按[Tab]升级矿镐",
     "en": "Materials ready! Press [Tab] to upgrade your pickaxe.",

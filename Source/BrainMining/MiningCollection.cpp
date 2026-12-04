@@ -436,6 +436,13 @@ TArray<int32> AMiningCollectionField::CatalogueIds() const
     }
     return Result;
 }
+bool AMiningCollectionField::HasCatalogueInputFocus(int32 UserIndex) const
+{
+    if (!bCatalogueOpen) return false;
+    const TSharedPtr<SWidget> Panel = CatalogueWidget ? CatalogueWidget->GetCachedWidget() : StaticCastSharedPtr<SWidget>(View);
+    return Panel && (Panel->HasUserFocus(UserIndex).IsSet() || Panel->HasUserFocusedDescendants(UserIndex));
+}
+
 void AMiningCollectionField::ToggleCatalogue()
 {
     // A pause-menu catalogue may be created and opened before its first tick.
@@ -485,7 +492,7 @@ void AMiningCollectionField::SetCatalogueOpen(bool Open)
 void AMiningCollectionField::SelectItem(int32 Id)
 {
     SelectedId=Id;PreviewAnimationTime=0;
-    if(!Preview) return;
+    if(!Preview) { if(CatalogueWidget)CatalogueWidget->RefreshCollection(); return; }
     const bool Owned=Inventory.IsValidIndex(Id)&&Inventory[Id]>0;
     Preview->SetActorHiddenInGame(!Owned || (PreviewToilet && Id==0));
     if(PreviewToilet)PreviewToilet->SetActorHiddenInGame(!Owned || Id!=0);

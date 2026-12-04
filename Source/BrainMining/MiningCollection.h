@@ -171,6 +171,7 @@ public:
     // Register a room-owned reward with the existing inventory and pickup path.
     bool RegisterExternalCollectible(AMiningCollectible* Item);
     UFUNCTION(BlueprintCallable) void ToggleCatalogue();
+    bool HasCatalogueInputFocus(int32 UserIndex) const;
     UFUNCTION(BlueprintCallable) void ResetCollection();
     UFUNCTION(BlueprintCallable) void SelectItem(int32 Id);
     UFUNCTION(BlueprintCallable) void RotatePreview(float Yaw, float Pitch);
@@ -225,7 +226,8 @@ private:
     TArray<FCollectionAntTrail> AntTrails;
     TArray<FCollectionBird> Birds;
     TArray<FCollectionClue> Clues;
-    UPROPERTY(Transient) TObjectPtr<UMaterialInstanceDynamic> ReagentStain;
+    UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> ReagentStains;
+    float ReagentVisibility=1.f;
     TArray<FVector> BirdPath;
     TWeakObjectPtr<AMiningCollectible> ResidentBird;
     float AmbientTime=0,FlightTime=-1,NextFlockCheck=0;

@@ -32,6 +32,7 @@
 #include "Widgets/Input/SButton.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/Layout/SWidgetSwitcher.h"
 #include "Styling/CoreStyle.h"
 #include "Rendering/DrawElements.h"
 #include "HAL/PlatformProcess.h"
@@ -172,7 +173,30 @@ bool UMiningExperienceSubsystem::TogglePauseMenu(bool bFromCredits)
     Button(TEXT("UI.Pause.MainMenu"),[this](){ReturnToMainMenu();});
     AddFeedbackDivider(Choices);
     Button(TEXT("UI.Feedback.Open"),[](){OpenPlayerFeedback();});
-    Menu=MiningMenuStyle::Frame(Choices,650,0);
+    auto Pages=SNew(SWidgetSwitcher);
+    TWeakPtr<SWidgetSwitcher> WeakPages=Pages;
+    auto Hint=SNew(SVerticalBox);
+    Hint->AddSlot().AutoHeight().Padding(0,0,0,24)
+        [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Pause.StuckHint"))).AutoWrapText(true)
+            .Font(BrainMiningFonts::Body(22)).ColorAndOpacity(MiningMenuStyle::Cream)];
+    auto Dismiss=SNew(SMiningPauseButton).Tag(TEXT("StuckHintDismiss")).ButtonStyle(MiningMenuStyle::Button())
+        .HAlign(HAlign_Center).ContentPadding(FMargin(28,16))
+        .OnClicked_Lambda([this,WeakPages]()
+        {
+            if(auto Panel=WeakPages.Pin()) Panel->SetActiveWidgetIndex(0);
+            if(ResumeButton) FSlateApplication::Get().SetKeyboardFocus(ResumeButton);
+            return FReply::Handled();
+        })
+        [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Pause.GotIt"))).Font(BrainMiningFonts::Body(22))];
+    Hint->AddSlot().AutoHeight()[Dismiss];
+    Button(TEXT("UI.Pause.Stuck"),[WeakPages,Dismiss]()
+    {
+        if(auto Panel=WeakPages.Pin()) Panel->SetActiveWidgetIndex(1);
+        FSlateApplication::Get().SetKeyboardFocus(Dismiss);
+    });
+    Pages->AddSlot()[Choices];
+    Pages->AddSlot()[Hint];
+    Menu=MiningMenuStyle::Frame(Pages,650,0);
     PC->SetIgnoreMoveInput(true);PC->SetIgnoreLookInput(true);bPausedByMenu=!PC->IsPaused()&&PC->SetPause(true);
     Viewport->AddViewportWidgetContent(Menu.ToSharedRef(),1500);
     FInputModeUIOnly Mode;Mode.SetWidgetToFocus(FirstButton);PC->SetInputMode(Mode);PC->bShowMouseCursor=true;return true;
@@ -216,7 +240,12 @@ void UMiningExperienceSubsystem::CancelQuitConfirmation()
 }
 void UMiningExperienceSubsystem::OpenPauseCollection()
 {
-    if(!bPauseMenu)return;
+    if (!bPauseMenu) return;
+    OpenCollection();
+}
+
+void UMiningExperienceSubsystem::OpenCollection()
+{
     AMiningCollectionField* Field=nullptr;
     for(TActorIterator<AMiningCollectionField> It(GetWorld());It;++It)if(It->bUseAuthoredPlacements){Field=*It;break;}
     if(!Field){TActorIterator<AMiningCollectionField> FirstField(GetWorld());if(FirstField)Field=*FirstField;}
@@ -233,7 +262,8 @@ void UMiningExperienceSubsystem::OpenPauseCollection()
         }
     }
     if(!Field)return;
-    CloseMenu();Field->ToggleCatalogue();
+    if (bPauseMenu) CloseMenu();
+    Field->ToggleCatalogue();
 }
 bool UMiningExperienceSubsystem::JumpToCollectible(int32 Id)
 {

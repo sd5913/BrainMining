@@ -57,6 +57,20 @@ void AMiningStartRoom::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if(!Player.IsValid())return;
     UpdateLookTargets(Cast<APlayerController>(Player->GetController()));
+    if(bJetpackUnlocked && !bComfortHintShown)
+    {
+        const FVector Local=GetActorTransform().InverseTransformPosition(Player->GetActorLocation());
+        if(Local.X>1150 && Local.X<1770 && FMath::Abs(Local.Y)<230 && Local.Z<580)bVisitedShaftBase=true;
+        if(bVisitedShaftBase && Local.X>=1710 && Local.X<2800 && FMath::Abs(Local.Y)<250 && Local.Z>=800)bReachedShaftLanding=true;
+        if(bReachedShaftLanding)
+        {
+            if(auto* Subtitles=USubtitleSubsystem::Get(this);Subtitles && !Subtitles->IsPlaying())
+            {
+                Subtitles->PlayStatusLine(MiningText::Get(TEXT("UI.Settings.FirstFlightComfort")),6.f);
+                bComfortHintShown=true;
+            }
+        }
+    }
     if(bHeadlampUnlocked)return;
     const FTransform Frame=GetActorTransform();
     if(Frame.InverseTransformPosition(Player->GetActorLocation()).X>650)bHeadlampUnlocked=true;
@@ -136,8 +150,9 @@ FName AMiningStartRoom::GetViewedProp(APlayerController* Controller) const
 
 AMiningStartRoom* AMiningStartRoom::Find(UWorld* World)
 {
-    if (World) for (TActorIterator<AMiningStartRoom> Room(World); Room; ++Room) return *Room;
-    return nullptr;
+    if (!World) return nullptr;
+    TActorIterator<AMiningStartRoom> Room(World);
+    return Room ? *Room : nullptr;
 }
 
 void AMiningStartRoom::ReleasePlayer()
@@ -265,6 +280,7 @@ void AMiningStartRoom::RestoreEquipment(bool Pickaxe, bool Jetpack, bool Headlam
     }
     if(!Jetpack)
     {
+        bComfortHintShown=bReachedShaftLanding=bVisitedShaftBase=false;
         bJetpackUnlocked=false;
         if(Flight.IsValid() && !bOwnFlightBlock){Flight->PushFlightBlock();bOwnFlightBlock=true;}
     }

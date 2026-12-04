@@ -1133,6 +1133,134 @@ msgctxt "BrainMining.Game,Subtitle.StartRoomRobot.001"
 msgid "你好。"
 msgstr "Hello."
 
+msgctxt "BrainMining.Game,Touch.Office.Hint.BombAbility"
+msgid "点  获取炸弹能力"
+msgstr "Tap  to acquire the bomb ability."
+
+msgctxt "BrainMining.Game,Touch.Office.Hint.BombExit"
+msgid "点  装备炸弹，炸开出口"
+msgstr "Tap  to equip a bomb and blast the exit open."
+
+msgctxt "BrainMining.Game,Touch.Office.Hint.ComputerKey"
+msgid "点  使用电脑"
+msgstr "Tap  to use the computer."
+
+msgctxt "BrainMining.Game,Touch.Office.Hint.Leave"
+msgid "点  离开电脑"
+msgstr "Tap  to leave the computer."
+
+msgctxt "BrainMining.Game,Touch.Office.Hint.PrintedKey"
+msgid "点  处理文件 · {0} 张"
+msgstr "Tap  to process documents · {0} sheets."
+
+msgctxt "BrainMining.Game,Touch.Subtitle.CardsVictory.001"
+msgid "获得钻机！点  切换，再按住右下角的  钻进"
+msgstr "Drill acquired! Tap  to equip it, then hold  in the lower right to drill."
+
+msgctxt "BrainMining.Game,Touch.Subtitle.FirstCollectionHint.001"
+msgid "点  查看藏品"
+msgstr "Tap  to view your collection."
+
+msgctxt "BrainMining.Game,Touch.Subtitle.Museum2.003"
+msgid "如果卡住了，可以同时按住屏幕四角 3 秒，跳过这道谜题"
+msgstr "Stuck? Hold all four corners of the screen at once for 3 seconds to skip this puzzle."
+
+msgctxt "BrainMining.Game,Touch.UI.Area.MiningInstructions"
+msgid "循着碎晶挖出矿石，瞄准后点  收取。点  升级矿镐。"
+msgstr "Follow the crystals and dig out the ore. Aim and tap  to collect it. Tap  to upgrade your pickaxe."
+
+msgctxt "BrainMining.Game,Touch.UI.Collection.FirstHint"
+msgid "瞄准左侧露出的试管架，点  收集"
+msgstr "Aim at the exposed test tube rack on the left and tap  to collect it."
+
+msgctxt "BrainMining.Game,Touch.UI.Collection.PickupHint"
+msgid "已收集 · {0}　点  查看"
+msgstr "Collected · {0}. Tap  to view."
+
+msgctxt "BrainMining.Game,Touch.UI.Collection.Released"
+msgid "{0} 已掉落，瞄准后点  收集"
+msgstr "{0} dropped. Aim and tap  to collect it."
+
+msgctxt "BrainMining.Game,Touch.UI.Collection.SearchHint"
+msgid "沿水管或矿道寻找藏品，挖开土层后瞄准，点  收集。点  查看。"
+msgstr "Follow pipes or mine tunnels to find collectibles. Dig them out, aim and tap  to collect. Tap  to view them."
+
+msgctxt "BrainMining.Game,Touch.UI.Collection.Shortcut"
+msgid "点  查看藏品"
+msgstr "Tap  to view your collection."
+
+msgctxt "BrainMining.Game,Touch.UI.Ending.Back"
+msgid "向下推摇杆可以加速后退"
+msgstr "Pull the stick down to move back faster"
+
+msgctxt "BrainMining.Game,Touch.UI.Ending.Forward"
+msgid "向上推摇杆可以加速前进"
+msgstr "Push the stick up to move forward faster"
+
+msgctxt "BrainMining.Game,Touch.UI.Ending.Prompt"
+msgid "点  可查看藏品或退出游戏"
+msgstr "Tap  to view your collection or quit."
+
+msgctxt "BrainMining.Game,Touch.UI.Ending.PulseTouch"
+msgid "点  传导"
+msgstr "Tap  to transmit."
+
+msgctxt "BrainMining.Game,Touch.UI.Map.Back"
+msgid "已暂停 · 点  关闭地图"
+msgstr "Paused · Tap  to close the map."
+
+msgctxt "BrainMining.Game,Touch.UI.Treasure.Collect"
+msgid "点  领取宝物"
+msgstr "Tap  to claim the treasure."
+
+msgctxt "BrainMining.Game,Touch.UI.Treasure.CollectMineral"
+msgid "点  收入背包"
+msgstr "Tap  to collect."
+
+msgctxt "BrainMining.Game,Touch.UI.Treasure.DemoProgress"
+msgid "按住  挖掘，瞄准后点  领取 · {0} / {1}"
+msgstr "Hold  to dig. Aim and tap  to collect · {0} / {1}."
+
+msgctxt "BrainMining.Game,Touch.UI.Treasure.MineralProgress"
+msgid "矿石已收取 · {0} / {1} · 点  升级矿镐"
+msgstr "Ore collected · {0} / {1} · Tap  to upgrade your pickaxe."
+
+msgctxt "BrainMining.Game,Touch.UI.Treasure.SharedProgress"
+msgid "按住  挖掘，瞄准后点  领取 · {0} / {1}。各展区共用金币。"
+msgstr "Hold  to dig. Aim and tap  to collect · {0} / {1}. Coins are shared across exhibits."
+
+msgctxt "BrainMining.Game,Touch.UI.Tutorial.GuideHint"
+msgid "没思路时，点  查看当前目标。"
+msgstr "Need a hint? Tap  to view your current objectives."
+
+msgctxt "BrainMining.Game,Touch.UI.Upgrade.AudioCredits"
+msgid "音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n编辑：48 kHz 转换、循环交叉淡化和音量调整。\n音效：Kenney / rubberduck — CC0；项目合成工具音效\n在暂停菜单点  调整音量，关闭后自动保存。"
+msgstr "Music: Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\nSource: incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\nEdited: 48 kHz conversion, loop crossfade and volume adjustment.\nSound effects: Kenney / rubberduck — CC0; project-synthesized tool sounds\nTap  in the pause menu to adjust the volume. Changes are saved on close."
+
+msgctxt "BrainMining.Game,Touch.UI.World.HoldSpaceToFly"
+msgid "按住  起飞"
+msgstr "Hold  to fly."
+
+msgctxt "BrainMining.Game,Touch.WenSi.Hint.Edit"
+msgid "拖动红词交换；点  结束编辑"
+msgstr "Drag the red words to swap. Tap  to finish."
+
+msgctxt "BrainMining.Game,Touch.WenSi.Hint.Rearrange"
+msgid "点  重组；点  或  放下对应的词"
+msgstr "Tap  to rearrange. Use  or  to drop a word."
+
+msgctxt "BrainMining.Game,Touch.WenSi.Hint.Reset"
+msgid "按住  重置谜题"
+msgstr "Hold  to reset the puzzle."
+
+msgctxt "BrainMining.Game,Touch.WenSi.Hint.Swap"
+msgid "瞄准两件展品，分别点  选词，再点  交换。  可放下对应的词。"
+msgstr "Aim at each exhibit and tap  to select its word. Tap  to swap. Use  or  to drop a word."
+
+msgctxt "BrainMining.Game,Touch.WenSi.Hint.Think"
+msgid "点  思考　"
+msgstr "Tap  to think. "
+
 msgctxt "BrainMining.Game,UI.Action.Door"
 msgid "开门"
 msgstr "Open door"
@@ -1645,6 +1773,10 @@ msgctxt "BrainMining.Game,UI.Mobile.Sensitivity"
 msgid "视角灵敏度"
 msgstr "Look sensitivity"
 
+msgctxt "BrainMining.Game,UI.Mobile.StuckQuestion"
+msgid "此举将打开游戏 GM 控制台。确认打开吗？"
+msgstr "This will open the in-game GM console. Open it now?"
+
 msgctxt "BrainMining.Game,UI.Mobile.Unsupported"
 msgid "当前设备暂不支持超分辨率，自动保留原画质。"
 msgstr "Upscaling is unavailable on this device. Original quality is retained."
@@ -1825,6 +1957,10 @@ msgctxt "BrainMining.Game,UI.Pause.Collection"
 msgid "查看藏品"
 msgstr "Collection"
 
+msgctxt "BrainMining.Game,UI.Pause.GotIt"
+msgid "知道了"
+msgstr "Got it"
+
 msgctxt "BrainMining.Game,UI.Pause.MainMenu"
 msgid "返回主界面"
 msgstr "Main menu"
@@ -1836,6 +1972,14 @@ msgstr "Resume"
 msgctxt "BrainMining.Game,UI.Pause.Save"
 msgid "保存进度"
 msgstr "Save progress"
+
+msgctxt "BrainMining.Game,UI.Pause.Stuck"
+msgid "遭遇阻塞"
+msgstr "Stuck?"
+
+msgctxt "BrainMining.Game,UI.Pause.StuckHint"
+msgid "按 Ctrl + F10 开启 GM 控制台。"
+msgstr "Press Ctrl + F10 to open the GM console."
 
 msgctxt "BrainMining.Game,UI.Pause.Title"
 msgid "暂停"
@@ -1905,6 +2049,10 @@ msgctxt "BrainMining.Game,UI.Settings.FOV"
 msgid "视野 FOV"
 msgstr "Field of view"
 
+msgctxt "BrainMining.Game,UI.Settings.FirstFlightComfort"
+msgid "如果感觉不适，可在设置中调整镜头移动和视野"
+msgstr "If you feel uncomfortable, you can adjust camera movement and field of view in Settings."
+
 msgctxt "BrainMining.Game,UI.Settings.Haptics"
 msgid "手柄震动"
 msgstr "Controller vibration"
@@ -1957,6 +2105,14 @@ msgctxt "BrainMining.Game,UI.Settings.Voice"
 msgid "语音"
 msgstr "Voice"
 
+msgctxt "BrainMining.Game,UI.Switch.Off"
+msgid "关"
+msgstr "Off"
+
+msgctxt "BrainMining.Game,UI.Switch.On"
+msgid "开"
+msgstr "On"
+
 msgctxt "BrainMining.Game,UI.Tool.Bomb"
 msgid "炸弹"
 msgstr "Bomb"
@@ -1972,6 +2128,106 @@ msgstr "Jetpack"
 msgctxt "BrainMining.Game,UI.Tool.Pickaxe"
 msgid "矿镐"
 msgstr "Pickaxe"
+
+msgctxt "BrainMining.Game,UI.Touch.BrowseCollection"
+msgid "左右拖动藏品列表"
+msgstr "Swipe the collection list left or right."
+
+msgctxt "BrainMining.Game,UI.Touch.CardReward"
+msgid "已领取卡牌演示奖励。"
+msgstr "Card exhibit reward collected."
+
+msgctxt "BrainMining.Game,UI.Touch.ChooseArea"
+msgid "点选一个展区，或关闭目录走近展台。"
+msgstr "Choose an exhibit or close the directory to explore."
+
+msgctxt "BrainMining.Game,UI.Touch.CloseDirectory"
+msgid "关闭目录，自由参观大厅"
+msgstr "Close the directory to explore the lobby."
+
+msgctxt "BrainMining.Game,UI.Touch.Complete"
+msgid "本展区已完成！"
+msgstr "Exhibit complete!"
+
+msgctxt "BrainMining.Game,UI.Touch.Controls"
+msgid "用摇杆移动，滑动右半屏观察。按住  挖掘，按住  起飞。"
+msgstr "Move with the stick and swipe the right side to look. Hold  to dig and  to fly."
+
+msgctxt "BrainMining.Game,UI.Touch.Directory"
+msgid "四个分支 · 十一个展区，每次进入可重新体验。"
+msgstr "Four branches and eleven exhibits. Enter an exhibit to play it again."
+
+msgctxt "BrainMining.Game,UI.Touch.DrillGranted"
+msgid "钻机已解锁，点  切换"
+msgstr "Drill unlocked. Tap  to equip it."
+
+msgctxt "BrainMining.Game,UI.Touch.EnterExhibit"
+msgid "进入展区 · {0}"
+msgstr "Enter exhibit · {0}"
+
+msgctxt "BrainMining.Game,UI.Touch.ExhibitRoute"
+msgid "用摇杆走近编号展台"
+msgstr "Use the joystick to approach a numbered exhibit."
+
+msgctxt "BrainMining.Game,UI.Touch.ExpandedPath"
+msgid "沿右侧通道寻找新藏品与红幕布舞台"
+msgstr "Take the right passage to find more collectibles and the red-curtain stage."
+
+msgctxt "BrainMining.Game,UI.Touch.FlightSignFly"
+msgid "起飞"
+msgstr "to fly"
+
+msgctxt "BrainMining.Game,UI.Touch.FlightSignHold"
+msgid "按住"
+msgstr "Hold"
+
+msgctxt "BrainMining.Game,UI.Touch.GMClose"
+msgid "点下方「继续当前试玩」关闭"
+msgstr "Tap Resume at the bottom to close"
+
+msgctxt "BrainMining.Game,UI.Touch.GiantSeat"
+msgid "沿纸箱、书本和尺子上桌，或按住  飞上去。在光圈处点  入座。"
+msgstr "Climb the boxes, books and ruler, or hold  to fly up. Tap  in the light to sit."
+
+msgctxt "BrainMining.Game,UI.Touch.GiantWall"
+msgid "洞里透着暖光……按住  挖开洞口周围的墙"
+msgstr "Warm light spills out of the hole… Hold  to dig around it."
+
+msgctxt "BrainMining.Game,UI.Touch.HeavenPath"
+msgid "沿外露水管挖穿土层，前往半球大厅中央"
+msgstr "Follow the exposed pipes through the soil to the center of the dome."
+
+msgctxt "BrainMining.Game,UI.Touch.JourneyEnd"
+msgid "演示完成"
+msgstr "Journey complete"
+
+msgctxt "BrainMining.Game,UI.Touch.MapProgress"
+msgid "本地图内进度保留"
+msgstr "Progress is retained within this map."
+
+msgctxt "BrainMining.Game,UI.Touch.NestPath"
+msgid "按住  飞向高处的鸟巢"
+msgstr "Hold  to reach the nest above."
+
+msgctxt "BrainMining.Game,UI.Touch.OtherExhibits"
+msgid "返回大厅可选择其他展区。"
+msgstr "Return to the lobby to choose another exhibit."
+
+msgctxt "BrainMining.Game,UI.Touch.PlanetRise"
+msgid "抬头看看。按住 ，从高处看看这颗星球。"
+msgstr "Look up. Hold  to see the planet from above."
+
+msgctxt "BrainMining.Game,UI.Touch.ResetAtEntrance"
+msgid "请先走回文思入口，再重置谜题。"
+msgstr "Return to the entrance before resetting the puzzle."
+
+msgctxt "BrainMining.Game,UI.Touch.ResetView"
+msgid "恢复展示角度"
+msgstr "Reset viewing angle"
+
+msgctxt "BrainMining.Game,UI.Touch.Separate"
+msgid "各展区进度独立"
+msgstr "Each exhibit tracks its own progress."
 
 msgctxt "BrainMining.Game,UI.Treasure.CoinReward"
 msgid "{0}  +{1} 金币{2}"
@@ -2056,6 +2312,10 @@ msgstr "Reach pickaxe level 2"
 msgctxt "BrainMining.Game,UI.Tutorial.UpgradeReady"
 msgid "材料充足！按[Tab]升级矿镐"
 msgstr "Materials ready! Press [Tab] to upgrade your pickaxe."
+
+msgctxt "BrainMining.Game,UI.Tutorial.UpgradeReadyTouch"
+msgid "材料充足！点  升级矿镐"
+msgstr "Materials ready! Tap  to upgrade your pickaxe."
 
 msgctxt "BrainMining.Game,UI.Upgrade.AudioCredits"
 msgid "音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n编辑：48 kHz 转换、循环交叉淡化和音量调整。\n音效：Kenney / rubberduck — CC0；项目合成工具音效\n音量设置：松开 Tab 后按 F8；关闭时自动保存"

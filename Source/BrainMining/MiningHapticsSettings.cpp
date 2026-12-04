@@ -47,6 +47,10 @@ TSharedRef<SWidget> UMiningHapticsSubsystem::MakeSettingsWidget()
     Rows->AddSlot().AutoHeight().Padding(0,18,0,8)[MiningMenuStyle::Section(MiningText::Get(TEXT("UI.Settings.Haptics")))];
     for (int32 Option = 0; Option < 3; ++Option)
     {
+        const TCHAR* Key=Option==0?TEXT("UI.Settings.HapticsEnabled"):Option==1?TEXT("UI.Settings.HapticsContinuous"):TEXT("UI.Settings.HapticsOptional");
+        const auto Enabled=TAttribute<bool>::CreateLambda([Weak,Option](){
+            return Weak.IsValid() && (Option==0?Weak->bEnabled:Option==1?Weak->bContinuous:Weak->bOptional);
+        });
         Rows->AddSlot().AutoHeight().Padding(0, 4)[SNew(SButton).ButtonStyle(MiningMenuStyle::Button()).ContentPadding(FMargin(18,10))
             .OnClicked_Lambda([Weak, Option]()
             {
@@ -57,12 +61,11 @@ TSharedRef<SWidget> UMiningHapticsSubsystem::MakeSettingsWidget()
                     else Weak->SetOptionalEnabled(!Weak->bOptional);
                 }
                 return FReply::Handled();
-            })[SNew(STextBlock).Font(BrainMiningFonts::Body(17)).ColorAndOpacity(FSlateColor::UseForeground()).Text_Lambda([Weak, Option]()
-            {
-                const bool Enabled = Weak.IsValid() && (Option == 0 ? Weak->bEnabled : Option == 1 ? Weak->bContinuous : Weak->bOptional);
-                const TCHAR* Key = Option == 0 ? TEXT("UI.Settings.HapticsEnabled") : Option == 1 ? TEXT("UI.Settings.HapticsContinuous") : TEXT("UI.Settings.HapticsOptional");
-                return FText::Format(FText::AsCultureInvariant(TEXT("{0}     [ {1} ]")), MiningText::Get(Key), FText::AsCultureInvariant(Enabled ? TEXT("×") : TEXT(" ")));
-            })]];
+            })[SNew(SHorizontalBox)
+                +SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(STextBlock).Font(BrainMiningFonts::Body(17)).ColorAndOpacity(FSlateColor::UseForeground()).Text(MiningText::Get(Key))]
+                +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12,0)[SNew(STextBlock).Font(BrainMiningFonts::Body(15)).ColorAndOpacity(FSlateColor::UseForeground())
+                    .Text_Lambda([Enabled](){return MiningText::Get(Enabled.Get()?TEXT("UI.Switch.On"):TEXT("UI.Switch.Off"));})]
+                +SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)[MiningMenuStyle::SwitchTrack(Enabled)]]];
     }
     Rows->AddSlot().AutoHeight().Padding(0, 8)[SNew(STextBlock).Font(BrainMiningFonts::Style("Regular", 16)).Text_Lambda([Weak]()
     {

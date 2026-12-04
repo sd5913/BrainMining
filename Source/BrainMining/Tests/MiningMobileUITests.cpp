@@ -23,6 +23,7 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "Widgets/SOverlay.h"
+#include "Widgets/Input/SButton.h"
 #include "StartRoom/MiningOpening.h"
 #include "Containers/Ticker.h"
 #include "EngineUtils.h"
@@ -39,9 +40,12 @@ bool FMiningMobileLayoutTest::RunTest(const FString&)
 {
     auto Controls = SNew(SMobileTouchControls);
     using Button = SMobileTouchControls::EButton;
-    const Button Active[] = {Button::Mine, Button::Bomb, Button::Drill, Button::Jetpack, Button::Interact, Button::ThoughtLeft, Button::ThoughtRight, Button::Edit};
+    const Button Active[] = {Button::Mine, Button::Bomb, Button::Drill, Button::Jetpack, Button::Interact, Button::ThoughtLeft, Button::ThoughtRight, Button::Edit, Button::Catalogue, Button::Upgrade};
     for (const FVector2D Size : {FVector2D(1280,720), FVector2D(1600,720), FVector2D(2400,1080), FVector2D(800,360)})
     {
+        TestTrue(TEXT("Upgrade stays inside the mineral strip"), Controls->GetButtonCenter(Button::Upgrade, Size).Equals(FVector2D(478,64) * Controls->GetUiScale(Size)));
+        TestTrue(TEXT("Collection shares the wallet centerline at each resolution"),
+            Controls->GetButtonCenter(Button::Catalogue, Size).Equals(FVector2D(552,64) * Controls->GetUiScale(Size)));
         TestTrue(TEXT("Primary mining target is enlarged"), Controls->GetButtonHitRadius(Button::Mine, Size) > Controls->GetButtonHitRadius(Button::Drill, Size));
         for (int32 Index = 0; Index < UE_ARRAY_COUNT(Active); ++Index)
         {
@@ -52,7 +56,7 @@ bool FMiningMobileLayoutTest::RunTest(const FString&)
                 TestTrue(TEXT("Adjacent action targets do not overlap"), FVector2D::Distance(Center, Controls->GetButtonCenter(Active[Other], Size)) > Radius + Controls->GetButtonHitRadius(Active[Other], Size));
         }
     }
-    for (const FName Name : {FName(TEXT("pick")), FName(TEXT("drill")), FName(TEXT("bomb")), FName(TEXT("jet")), FName(TEXT("hand")), FName(TEXT("pause")), FName(TEXT("up")), FName(TEXT("plate")), FName(TEXT("rim")), FName(TEXT("knock")), FName(TEXT("cursor")), FName(TEXT("left")), FName(TEXT("right")), FName(TEXT("panel"))})
+    for (const FName Name : {FName(TEXT("guide_flag")), FName(TEXT("hud_upgrade")), FName(TEXT("collection")), FName(TEXT("pick")), FName(TEXT("drill")), FName(TEXT("bomb")), FName(TEXT("jet")), FName(TEXT("hand")), FName(TEXT("pause")), FName(TEXT("up")), FName(TEXT("plate")), FName(TEXT("rim")), FName(TEXT("knock")), FName(TEXT("cursor")), FName(TEXT("left")), FName(TEXT("right")), FName(TEXT("panel"))})
     {
         FString Source;
         TestTrue(TEXT("Runtime SVG is packaged from Content"), FFileHelper::LoadFileToString(Source, *(FPaths::ProjectContentDir() / TEXT("UI/Mobile") / (Name.ToString() + TEXT(".svg")))));
@@ -270,18 +274,29 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     TestEqual(TEXT("Menu releases the mining pointer"), Controls->MinePointer, -1);
     TestEqual(TEXT("Menu releases look pointer"), Controls->LookPointer, -1);
     TestEqual(TEXT("Menu releases movement pointer"), Controls->JoystickPointer, -1);
-    TFunction<bool(const TSharedRef<SWidget>&, FName)> HasTag;
-    HasTag = [&HasTag](const TSharedRef<SWidget>& Widget, FName Tag)
+    TFunction<TSharedPtr<SWidget>(const TSharedRef<SWidget>&, FName)> FindTag;
+    FindTag = [&FindTag](const TSharedRef<SWidget>& Widget, FName Tag) -> TSharedPtr<SWidget>
     {
-        if (Widget->GetTag() == Tag) return true;
+        if (Widget->GetTag() == Tag) return Widget;
         auto* Children = Widget->GetChildren();
         for (int32 Index = 0; Index < Children->Num(); ++Index)
-            if (HasTag(Children->GetChildAt(Index), Tag)) return true;
-        return false;
+            if (auto Found = FindTag(Children->GetChildAt(Index), Tag)) return Found;
+        return nullptr;
     };
-    TestTrue(TEXT("Pause shows its collection action"), HasTag(Menu->Menu.ToSharedRef(), TEXT("gem")));
-    TestTrue(TEXT("Mobile pause exposes GM tools"), HasTag(Menu->Menu.ToSharedRef(), TEXT("MobileGMTools")));
-    TestTrue(TEXT("GM tools replace the mobile pause menu"), Menu->OpenMobileDeveloperMenu());
+    auto HasTag = [&FindTag](const TSharedRef<SWidget>& Widget, FName Tag) { return FindTag(Widget, Tag).IsValid(); };
+    auto Click = [&](FName Tag)
+    {
+        const auto Widget = FindTag(Menu->Menu.ToSharedRef(), Tag);
+        if (!TestTrue(TEXT("Expected menu button"), Widget.IsValid())) return;
+        StaticCastSharedPtr<SButton>(Widget)->SimulateClick();
+    };
+    TestTrue(TEXT("Pause shows its collection action"), HasTag(Menu->Menu.ToSharedRef(), TEXT("collection")));
+    Click(TEXT("MobileGMTools"));
+    TestTrue(TEXT("Stuck requires confirmation"), Menu->bPauseMenu && !Menu->bDeveloperMenu);
+    Click(TEXT("back"));
+    TestTrue(TEXT("Cancel returns to mobile pause"), HasTag(Menu->Menu.ToSharedRef(), TEXT("MobileGMTools")));
+    Click(TEXT("MobileGMTools"));
+    Click(TEXT("check"));
     TestTrue(TEXT("GM transition opens the developer panel"), Menu->bDeveloperMenu && !Menu->bPauseMenu);
     TestTrue(TEXT("Developer actions are present after transition"), HasTag(Menu->Menu.ToSharedRef(), TEXT("GM_Scroll")));
     TestTrue(TEXT("GM transition keeps gameplay input suspended"), Mining->IsInputSuspended() && Controller->IsMoveInputIgnored() && Controller->IsLookInputIgnored());
@@ -289,15 +304,25 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     TestFalse(TEXT("Closing GM restores gameplay input"), Mining->IsInputSuspended() || Controller->IsMoveInputIgnored() || Controller->IsLookInputIgnored());
     TestFalse(TEXT("Closing GM does not restart mining"), Mining->IsMiningActive());
     TestFalse(TEXT("GM entry requires an open mobile pause menu"), Menu->OpenMobileDeveloperMenu());
+    Controller->bForceTouchControls = false;
+    TestTrue(TEXT("Desktop pause opens"), Menu->TogglePauseMenu());
+    Click(TEXT("PauseAction_UI.Pause.Stuck"));
+    TestTrue(TEXT("Desktop help only explains the shortcut"), HasTag(Menu->Menu.ToSharedRef(), TEXT("StuckHintDismiss")) && !Menu->bDeveloperMenu);
+    Click(TEXT("StuckHintDismiss"));
+    TestTrue(TEXT("Acknowledging the hint returns to pause"), Menu->bPauseMenu && HasTag(Menu->Menu.ToSharedRef(), TEXT("PauseAction_UI.Pause.Stuck")));
+    Click(TEXT("PauseAction_UI.Pause.Stuck"));
+    TestTrue(TEXT("Developer shortcut works while the hint is open"), Menu->ToggleDeveloperMenu() && Menu->bDeveloperMenu);
+    Menu->CloseMenu();
+    Controller->bForceTouchControls = true;
     TestTrue(TEXT("Mobile pause reopens after using GM"), Menu->ToggleMobileMenu());
     Menu->RequestQuitConfirmation();
     TestFalse(TEXT("GM entry does not bypass quit confirmation"), Menu->OpenMobileDeveloperMenu());
     Menu->Menu->Tick(Geometry, 0, .016f);
     TestTrue(TEXT("External quit request shows the actual touch confirmation"), HasTag(Menu->Menu.ToSharedRef(), TEXT("check")));
-    TestFalse(TEXT("Quit confirmation replaces pause actions"), HasTag(Menu->Menu.ToSharedRef(), TEXT("gem")));
+    TestFalse(TEXT("Quit confirmation replaces pause actions"), HasTag(Menu->Menu.ToSharedRef(), TEXT("collection")));
     Menu->CancelQuitConfirmation();
     Menu->Menu->Tick(Geometry, 0, .016f);
-    TestTrue(TEXT("Cancelling quit restores the actual touch pause actions"), HasTag(Menu->Menu.ToSharedRef(), TEXT("gem")));
+    TestTrue(TEXT("Cancelling quit restores the actual touch pause actions"), HasTag(Menu->Menu.ToSharedRef(), TEXT("collection")));
     TestFalse(TEXT("Cancelling quit removes the exit confirmation action"), HasTag(Menu->Menu.ToSharedRef(), TEXT("check")));
     Menu->CloseMenu();
     TestFalse(TEXT("Resume restores input suspension"), Mining->IsInputSuspended());
@@ -326,9 +351,10 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     Controller->SetIgnoreLookInput(true);
     Controller->bShowMouseCursor = true;
     TestTrue(TEXT("Pause can overlay an existing modal room"), Menu->ToggleMobileMenu());
-    TestFalse(TEXT("GM entry respects the room's existing modal lock"), Menu->OpenMobileDeveloperMenu());
-    TestTrue(TEXT("Rejected GM entry keeps the mobile pause menu usable"), Menu->IsMenuOpen() && Menu->bPauseMenu);
-    TestTrue(TEXT("Rejected GM entry restores the pause actions"), HasTag(Menu->Menu.ToSharedRef(), TEXT("MobileGMTools")));
+    Click(TEXT("MobileGMTools"));
+    TestTrue(TEXT("Room stays paused until confirmation"), Menu->bPauseMenu);
+    Click(TEXT("check"));
+    TestTrue(TEXT("Confirmed GM can help in a locked room"), Menu->bDeveloperMenu);
     Menu->CloseMenu();
     TestTrue(TEXT("Modal room retains its original input locks"), Controller->IsMoveInputIgnored() && Controller->IsLookInputIgnored() && Controller->bShowMouseCursor);
     Controller->ResetIgnoreInputFlags();
@@ -342,7 +368,7 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     Controls->HandlePointerStarted(Geometry, 4, MineCenter);
     Controller->OnApplicationActivationChanged(false);
     TestEqual(TEXT("Focus loss releases the held tool"), Controls->MinePointer, -1);
-    TestTrue(TEXT("No removed reset, book or map buttons"), !Controls->IsButtonVisible(Button::Reset) && !Controls->IsButtonVisible(Button::Catalogue) && !Controls->IsButtonVisible(Button::Map));
+    TestTrue(TEXT("Removed reset and map buttons stay hidden"), !Controls->IsButtonVisible(Button::Reset) && !Controls->IsButtonVisible(Button::Map));
     auto* Echo = World->SpawnActor<AEchoPassageStage>();
     auto* Entrance = World->SpawnActor<AMiningGiantRoomEntrance>();
     Controller->EchoInteraction->Stage = Echo;
@@ -359,7 +385,11 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     TestTrue(TEXT("Exit wall exposes the actual mining button"), Controls->IsButtonVisible(Button::Mine));
     Controls->HandlePointerStarted(Geometry, 6, MineCenter);
     TestTrue(TEXT("Exit wall touch reaches mining input"), Mining->IsMiningActive());
+    Controls->HandlePointerStarted(Geometry, 6, Controls->GetButtonCenter(Button::Interact, Size));
+    TestFalse(TEXT("Reused contact after a lost release stops the old action"), Mining->IsMiningActive());
+    TestTrue(TEXT("Reused contact reaches the interaction button"), Controller->IsMobileInteractHeld());
     Controller->ResetMobileInput();
+    TestFalse(TEXT("Retry clears held interaction"), Controller->IsMobileInteractHeld());
     Entrance->Destroy();
     Echo->Destroy();
     auto* CardStage = World->SpawnActor<ACardRoomStage>();
@@ -398,6 +428,17 @@ bool FMiningMobileLifecycleTest::RunTest(const FString&)
     TestTrue(TEXT("Exploration interaction returns after pickup"),Controls->IsButtonVisible(Button::Interact));
     TestFalse(TEXT("Reward cannot be claimed twice"),CardStage->CollectReward());
     TestTrue(TEXT("Duplicate pickup preserves escape phase"),Escape->Phase == EMiningEscapePhase::Warning);
+    Escape->Tick(Escape->WarningSeconds + .1f);
+    const FVector2D Hand = Controls->GetButtonCenter(Button::Interact, Size);
+    Controls->HandlePointerStarted(Geometry, 7, Hand);
+    Escape->Tick(Escape->FloodSeconds + 1.f);
+    TestTrue(TEXT("Missing the TV triggers flood failure"), Escape->Phase == EMiningEscapePhase::Failed);
+    Escape->Tick(Escape->RetrySeconds + .1f);
+    TestTrue(TEXT("Flood retry restores movement and releases old contact"), Escape->Phase == EMiningEscapePhase::Flooding &&
+        !Controller->IsMoveInputIgnored() && !Controller->IsMobileInteractHeld());
+    Controls->HandlePointerStarted(Geometry, 7, Hand);
+    TestTrue(TEXT("Same finger can interact after TV retry"), Controller->IsMobileInteractHeld());
+    Controls->HandlePointerEnded(7);
     Escape->Destroy();
     RewardEntrance->Destroy();
     CardStage->Destroy();

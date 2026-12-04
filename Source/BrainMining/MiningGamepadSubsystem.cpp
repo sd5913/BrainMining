@@ -169,6 +169,7 @@ FVector2D UMiningGamepadSubsystem::ReadMove(const APlayerController* Player)
 
 bool UMiningGamepadSubsystem::ReadResetInteractionHeld(const APlayerController* Player)
 {
+    if (const auto* Mobile = Cast<ABrainMiningPlayerController>(Player); Mobile && Mobile->IsMobileInteractHeld()) return true;
     const auto* Input = Find(Player);
     return Input && Input->GetContext() == EMiningInputContext::Exploration &&
         (Input->HeldButtons.Contains(EKeys::Gamepad_FaceButton_Left) || Input->HeldButtons.Contains(EKeys::Gamepad_DPad_Down));
@@ -221,7 +222,9 @@ bool UMiningGamepadSubsystem::CanReceiveInput(int32 UserIndex) const
     const auto* Cards = Player->FindComponentByClass<UCardRoomInteractionComponent>();
     return FSlateApplication::Get().IsActive() && Widget.IsValid()
         && (Widget->HasUserFocus(UserIndex).IsSet() || Widget->HasUserFocusedDescendants(UserIndex)
-            || (Cards && Cards->HasCardInputFocus(UserIndex)));
+            || (Cards && Cards->HasCardInputFocus(UserIndex))
+            || (Player->IsPaused() && FindGamepadContextActor<AMiningCollectionField>(Player->GetWorld(),
+                [UserIndex](auto* Field) { return Field->HasCatalogueInputFocus(UserIndex); })));
 }
 
 EMiningInputContext UMiningGamepadSubsystem::GetContext() const

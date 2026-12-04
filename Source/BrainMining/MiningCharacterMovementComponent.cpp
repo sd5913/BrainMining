@@ -4,6 +4,7 @@
 #include "GameFramework/Controller.h"
 #include "GameFramework/PlayerController.h"
 #include "GeneratedMiningRock.h"
+#include "Components/CapsuleComponent.h"
 
 namespace
 {
@@ -199,7 +200,31 @@ void UMiningCharacterMovementComponent::TickComponent(float DeltaTime, ELevelTic
 	if (!bCanThrust) ResetFlightInput();
 	UpdateFlightState(DeltaTime);
 	UpdateJetpackHeat(DeltaTime, bCanThrust && bFlightInputHeld && (bJetpackEngaged || bCreativeFlight));
+	const bool bCheckTerrain = CharacterOwner && CharacterOwner->IsPlayerControlled() &&
+		!CharacterOwner->IsMoveInputIgnored() && (IsMovingOnGround() || IsFalling());
+	const FVector Before = bCheckTerrain ? CharacterOwner->GetActorLocation() : FVector::ZeroVector;
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	if (!bCheckTerrain || !CharacterOwner || (!IsMovingOnGround() && !IsFalling())) return;
+	const auto* Capsule = CharacterOwner->GetCapsuleComponent();
+	const FVector After = CharacterOwner->GetActorLocation();
+	const double Skin = FMath::Max(2., Capsule->GetScaledCapsuleRadius() * .15);
+	if (Before.Z - After.Z <= Skin || FVector::DistSquared2D(Before, After) > FMath::Square(Capsule->GetScaledCapsuleRadius())) return;
+	// Check the vertical interval actually crossed this frame against the current
+	// mesh. A thin triangle floor can otherwise be missed during a collision rebuild.
+	const FVector Feet = After - FVector::UpVector * Capsule->GetScaledCapsuleHalfHeight();
+	const FVector From(Feet.X, Feet.Y, Feet.Z + Before.Z - After.Z + MIN_FLOOR_DIST);
+	const auto Channel = Capsule->GetCollisionObjectType();
+	const FCollisionResponseParams Response(Capsule->GetCollisionResponseToChannels());
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ExcavationFloorCrossing), false, CharacterOwner);
+	FHitResult Floor;
+	if (!GetWorld()->LineTraceSingleByChannel(Floor, From, Feet, Channel, Query, Response) ||
+		!Cast<ADiggableRock>(Floor.GetActor()) || !IsWalkable(Floor) || Floor.ImpactPoint.Z - Feet.Z <= Skin) return;
+	const FVector Landing(After.X, After.Y, Floor.ImpactPoint.Z + Capsule->GetScaledCapsuleHalfHeight() + MIN_FLOOR_DIST);
+	if (GetWorld()->OverlapBlockingTestByChannel(Landing, FQuat::Identity, Channel, Capsule->GetCollisionShape(), Query, Response)) return;
+	CharacterOwner->SetActorLocation(Landing, false, nullptr, ETeleportType::TeleportPhysics);
+	Velocity.Z = 0;
+	bForceNextFloorCheck = true;
+	SetMovementMode(MOVE_Walking);
 }
 
 void UMiningCharacterMovementComponent::SetEndingCellFloat(bool bEnabled)

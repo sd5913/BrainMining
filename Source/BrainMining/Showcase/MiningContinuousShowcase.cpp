@@ -1,4 +1,6 @@
 #include "Showcase/MiningShowcase.h"
+#include "MiningLocalizationSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "Showcase/MiningTreasure.h"
 #include "MiningCollection.h"
 #include "MiningComponent.h"
@@ -17,6 +19,7 @@
 #include "Components/PostProcessComponent.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/PlayerStart.h"
 #include "GameFramework/HUD.h"
 #include "EngineUtils.h"
 
@@ -70,13 +73,27 @@ void AMiningShowcaseDirector::UpdateContinuousRegion()
     if (Next != ActiveIndex) SwitchContinuousRegion(Next);
     if (auto* Character = Cast<ACharacter>(Controller->GetPawn()))
     {
-        if (Character->GetCharacterMovement()->IsMovingOnGround() && !IsModalActive()) LastContinuousSafePosition = Character->GetActorLocation();
-        if (Character->GetActorLocation().Z < -1200)
+        constexpr float RecoveryHeight = -1200.f;
+        auto* Movement = Character->GetCharacterMovement();
+        const FVector Position = Character->GetActorLocation();
+        if (Position.Z >= RecoveryHeight && Movement->IsMovingOnGround() && !IsModalActive())
+            LastContinuousSafePosition = Position;
+        if (Position.Z < RecoveryHeight)
         {
+            // A previously grounded position can now be the hole the player dug.
+            FFindFloorResult Floor;
+            Movement->FindFloor(LastContinuousSafePosition, Floor, false);
+            FVector Destination = LastContinuousSafePosition + FVector(0,0,2);
+            if (!Floor.IsWalkableFloor() || Floor.HitResult.bStartPenetrating || Destination.Z < RecoveryHeight)
+            {
+                TActorIterator<APlayerStart> Start(GetWorld());
+                if (!Start) return;
+                Destination = Start->GetActorLocation();
+            }
+            if (!Character->TeleportTo(Destination, Character->GetActorRotation())) return;
             CloseContinuousInteraction();
-            Character->SetActorLocation(LastContinuousSafePosition + FVector(0,0,10), false, nullptr, ETeleportType::TeleportPhysics);
-            Character->GetCharacterMovement()->StopMovementImmediately();
-            Character->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+            Movement->StopMovementImmediately();
+            Movement->SetMovementMode(MOVE_Falling);
             Status = FText::FromString(TEXT("已从地图外恢复到最近落脚点，玩法进度未重置。"));
         }
     }
@@ -142,7 +159,7 @@ void AMiningShowcaseDirector::SwitchContinuousRegion(int32 Index)
     }
     if (auto* Subtitles = USubtitleSubsystem::Get(this)) Subtitles->StopAll();
     if (bHasRegion) Visited.Add(Exhibits[Index].Id);
-    Status = FText::FromString(TEXT("Ctrl + F10 打开 GM · F2 路线提示 · F8 退出交互 · 本地图内进度保留"));
+    Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.MapProgress")) : FText::FromString(TEXT("Ctrl + F10 打开 GM · F2 路线提示 · F8 退出交互 · 本地图内进度保留")));
 }
 
 void AMiningShowcaseDirector::RestartContinuousRegion()
@@ -163,7 +180,7 @@ void AMiningShowcaseDirector::RestartContinuousRegion()
         {
             if (Puzzle->GetActorTransform().InverseTransformPosition(Player()->GetPawn()->GetActorLocation()).X > 0)
             {
-                Status = FText::FromString(TEXT("请走回文思入口再按 F5，避免重置障碍物时夹住角色。"));
+                Status = (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.ResetAtEntrance")) : FText::FromString(TEXT("请走回文思入口再按 F5，避免重置障碍物时夹住角色。")));
                 return;
             }
             Puzzle->bComplete = false;

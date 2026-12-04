@@ -317,6 +317,43 @@ Subtitle.StartRoomComputer.001,12点了，是时候了……,Subtitle.StartRoomC
 Subtitle.StartRoomPear.001,哦！美味被你发现~,Subtitle.StartRoomPear.001
 Subtitle.StartRoomPlant.001,祝我好运,Subtitle.StartRoomPlant.001
 Subtitle.StartRoomRobot.001,你好。,Subtitle.StartRoomRobot.001
+Touch.Office.Hint.BombAbility,点  获取炸弹能力,Touch.Office.Hint.BombAbility
+Touch.Office.Hint.BombExit,点  装备炸弹，炸开出口,Touch.Office.Hint.BombExit
+Touch.Office.Hint.ComputerKey,点  使用电脑,Touch.Office.Hint.ComputerKey
+Touch.Office.Hint.Leave,点  离开电脑,Touch.Office.Hint.Leave
+Touch.Office.Hint.PrintedKey,点  处理文件 · {0} 张,Touch.Office.Hint.PrintedKey
+Touch.Subtitle.CardsVictory.001,获得钻机！点  切换，再按住右下角的  钻进,Touch.Subtitle.CardsVictory.001
+Touch.Subtitle.FirstCollectionHint.001,点  查看藏品,Touch.Subtitle.FirstCollectionHint.001
+Touch.Subtitle.Museum2.003,如果卡住了，可以同时按住屏幕四角 3 秒，跳过这道谜题,Touch.Subtitle.Museum2.003
+Touch.UI.Area.MiningInstructions,循着碎晶挖出矿石，瞄准后点  收取。点  升级矿镐。,Touch.UI.Area.MiningInstructions
+Touch.UI.Collection.FirstHint,瞄准左侧露出的试管架，点  收集,Touch.UI.Collection.FirstHint
+Touch.UI.Collection.PickupHint,已收集 · {0}　点  查看,Touch.UI.Collection.PickupHint
+Touch.UI.Collection.Released,{0} 已掉落，瞄准后点  收集,Touch.UI.Collection.Released
+Touch.UI.Collection.SearchHint,沿水管或矿道寻找藏品，挖开土层后瞄准，点  收集。点  查看。,Touch.UI.Collection.SearchHint
+Touch.UI.Collection.Shortcut,点  查看藏品,Touch.UI.Collection.Shortcut
+Touch.UI.Ending.Back,向下推摇杆可以加速后退,Touch.UI.Ending.Back
+Touch.UI.Ending.Forward,向上推摇杆可以加速前进,Touch.UI.Ending.Forward
+Touch.UI.Ending.Prompt,点  可查看藏品或退出游戏,Touch.UI.Ending.Prompt
+Touch.UI.Ending.PulseTouch,点  传导,Touch.UI.Ending.PulseTouch
+Touch.UI.Map.Back,已暂停 · 点  关闭地图,Touch.UI.Map.Back
+Touch.UI.Treasure.Collect,点  领取宝物,Touch.UI.Treasure.Collect
+Touch.UI.Treasure.CollectMineral,点  收入背包,Touch.UI.Treasure.CollectMineral
+Touch.UI.Treasure.DemoProgress,按住  挖掘，瞄准后点  领取 · {0} / {1},Touch.UI.Treasure.DemoProgress
+Touch.UI.Treasure.MineralProgress,矿石已收取 · {0} / {1} · 点  升级矿镐,Touch.UI.Treasure.MineralProgress
+Touch.UI.Treasure.SharedProgress,按住  挖掘，瞄准后点  领取 · {0} / {1}。各展区共用金币。,Touch.UI.Treasure.SharedProgress
+Touch.UI.Tutorial.GuideHint,没思路时，点  查看当前目标。,Touch.UI.Tutorial.GuideHint
+Touch.UI.Upgrade.AudioCredits,"音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)
+CC BY 4.0 — creativecommons.org/licenses/by/4.0/
+来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532
+编辑：48 kHz 转换、循环交叉淡化和音量调整。
+音效：Kenney / rubberduck — CC0；项目合成工具音效
+在暂停菜单点  调整音量，关闭后自动保存。",Touch.UI.Upgrade.AudioCredits
+Touch.UI.World.HoldSpaceToFly,按住  起飞,Touch.UI.World.HoldSpaceToFly
+Touch.WenSi.Hint.Edit,拖动红词交换；点  结束编辑,Touch.WenSi.Hint.Edit
+Touch.WenSi.Hint.Rearrange,点  重组；点  或  放下对应的词,Touch.WenSi.Hint.Rearrange
+Touch.WenSi.Hint.Reset,按住  重置谜题,Touch.WenSi.Hint.Reset
+Touch.WenSi.Hint.Swap,瞄准两件展品，分别点  选词，再点  交换。  可放下对应的词。,Touch.WenSi.Hint.Swap
+Touch.WenSi.Hint.Think,点  思考　,Touch.WenSi.Hint.Think
 UI.Action.Door,开门,UI.Action.Door
 UI.Action.Drill,钻机,UI.Action.Drill
 UI.Action.Enter,进入 · {Name},UI.Action.Enter
@@ -455,6 +492,7 @@ UI.Mobile.PerformanceHint,优先减轻渲染负担，画面会更柔和。,UI.Mo
 UI.Mobile.Quality,画质,UI.Mobile.Quality
 UI.Mobile.QualityHint,优先保留画面细节，同时减轻渲染负担。,UI.Mobile.QualityHint
 UI.Mobile.Sensitivity,视角灵敏度,UI.Mobile.Sensitivity
+UI.Mobile.StuckQuestion,此举将打开游戏 GM 控制台。确认打开吗？,UI.Mobile.StuckQuestion
 UI.Mobile.Unsupported,当前设备暂不支持超分辨率，自动保留原画质。,UI.Mobile.Unsupported
 UI.Mobile.Upscaling,画面超分辨率,UI.Mobile.Upscaling
 UI.Museum.CircleTask,找到画上奇怪的圆圈,UI.Museum.CircleTask
@@ -500,9 +538,12 @@ UI.Pad.Use,操作,UI.Pad.Use
 UI.Pad.Waiting,暂停 · 等待牌局演出,UI.Pad.Waiting
 UI.Pad.Zoom,缩放,UI.Pad.Zoom
 UI.Pause.Collection,查看藏品,UI.Pause.Collection
+UI.Pause.GotIt,知道了,UI.Pause.GotIt
 UI.Pause.MainMenu,返回主界面,UI.Pause.MainMenu
 UI.Pause.Resume,继续游戏,UI.Pause.Resume
 UI.Pause.Save,保存进度,UI.Pause.Save
+UI.Pause.Stuck,遭遇阻塞,UI.Pause.Stuck
+UI.Pause.StuckHint,按 Ctrl + F10 开启 GM 控制台。,UI.Pause.StuckHint
 UI.Pause.Title,暂停,UI.Pause.Title
 UI.Pickaxe.Hardness,破坏等级 {Level} · 范围边长 {Width} cm · 每击基础深度 {Depth} cm（按岩层硬度修正）· 间隔 {Interval} 秒,UI.Pickaxe.Hardness
 UI.Pickaxe.Stages,{Hits} 击挖开 · 基础边长 {Width} cm · 基础深度 {Depth} cm · 间隔 {Interval} 秒,UI.Pickaxe.Stages
@@ -520,6 +561,7 @@ UI.Settings.Back,返回游戏,UI.Settings.Back
 UI.Settings.BackToMenu,返回主菜单,UI.Settings.BackToMenu
 UI.Settings.Effects,音效,UI.Settings.Effects
 UI.Settings.FOV,视野 FOV,UI.Settings.FOV
+UI.Settings.FirstFlightComfort,如果感觉不适，可在设置中调整镜头移动和视野,UI.Settings.FirstFlightComfort
 UI.Settings.Haptics,手柄震动,UI.Settings.Haptics
 UI.Settings.HapticsContinuous,钻机与喷气持续震动,UI.Settings.HapticsContinuous
 UI.Settings.HapticsEnabled,震动总开关,UI.Settings.HapticsEnabled
@@ -533,10 +575,37 @@ UI.Settings.Reset,恢复默认,UI.Settings.Reset
 UI.Settings.Sensitivity,灵敏度,UI.Settings.Sensitivity
 UI.Settings.Title,设置,UI.Settings.Title
 UI.Settings.Voice,语音,UI.Settings.Voice
+UI.Switch.Off,关,UI.Switch.Off
+UI.Switch.On,开,UI.Switch.On
 UI.Tool.Bomb,炸弹,UI.Tool.Bomb
 UI.Tool.Drill,钻机,UI.Tool.Drill
 UI.Tool.Jetpack,喷气背包,UI.Tool.Jetpack
 UI.Tool.Pickaxe,矿镐,UI.Tool.Pickaxe
+UI.Touch.BrowseCollection,左右拖动藏品列表,UI.Touch.BrowseCollection
+UI.Touch.CardReward,已领取卡牌演示奖励。,UI.Touch.CardReward
+UI.Touch.ChooseArea,点选一个展区，或关闭目录走近展台。,UI.Touch.ChooseArea
+UI.Touch.CloseDirectory,关闭目录，自由参观大厅,UI.Touch.CloseDirectory
+UI.Touch.Complete,本展区已完成！,UI.Touch.Complete
+UI.Touch.Controls,用摇杆移动，滑动右半屏观察。按住  挖掘，按住  起飞。,UI.Touch.Controls
+UI.Touch.Directory,四个分支 · 十一个展区，每次进入可重新体验。,UI.Touch.Directory
+UI.Touch.DrillGranted,钻机已解锁，点  切换,UI.Touch.DrillGranted
+UI.Touch.EnterExhibit,进入展区 · {0},UI.Touch.EnterExhibit
+UI.Touch.ExhibitRoute,用摇杆走近编号展台,UI.Touch.ExhibitRoute
+UI.Touch.ExpandedPath,沿右侧通道寻找新藏品与红幕布舞台,UI.Touch.ExpandedPath
+UI.Touch.FlightSignFly,起飞,UI.Touch.FlightSignFly
+UI.Touch.FlightSignHold,按住,UI.Touch.FlightSignHold
+UI.Touch.GMClose,点下方「继续当前试玩」关闭,UI.Touch.GMClose
+UI.Touch.GiantSeat,沿纸箱、书本和尺子上桌，或按住  飞上去。在光圈处点  入座。,UI.Touch.GiantSeat
+UI.Touch.GiantWall,洞里透着暖光……按住  挖开洞口周围的墙,UI.Touch.GiantWall
+UI.Touch.HeavenPath,沿外露水管挖穿土层，前往半球大厅中央,UI.Touch.HeavenPath
+UI.Touch.JourneyEnd,演示完成,UI.Touch.JourneyEnd
+UI.Touch.MapProgress,本地图内进度保留,UI.Touch.MapProgress
+UI.Touch.NestPath,按住  飞向高处的鸟巢,UI.Touch.NestPath
+UI.Touch.OtherExhibits,返回大厅可选择其他展区。,UI.Touch.OtherExhibits
+UI.Touch.PlanetRise,抬头看看。按住 ，从高处看看这颗星球。,UI.Touch.PlanetRise
+UI.Touch.ResetAtEntrance,请先走回文思入口，再重置谜题。,UI.Touch.ResetAtEntrance
+UI.Touch.ResetView,恢复展示角度,UI.Touch.ResetView
+UI.Touch.Separate,各展区进度独立,UI.Touch.Separate
 UI.Treasure.CoinReward,{0}  +{1} 金币{2},UI.Treasure.CoinReward
 UI.Treasure.Collect,[ E ] 领取宝物,UI.Treasure.Collect
 UI.Treasure.CollectMineral,[ E ] 收入背包,UI.Treasure.CollectMineral
@@ -562,6 +631,7 @@ UI.Tutorial.Soil,穿过1个泥土层,UI.Tutorial.Soil
 UI.Tutorial.Upgrade1,升级1次矿镐,UI.Tutorial.Upgrade1
 UI.Tutorial.Upgrade2,将矿镐升至2级,UI.Tutorial.Upgrade2
 UI.Tutorial.UpgradeReady,材料充足！按[Tab]升级矿镐,UI.Tutorial.UpgradeReady
+UI.Tutorial.UpgradeReadyTouch,材料充足！点  升级矿镐,UI.Tutorial.UpgradeReadyTouch
 UI.Upgrade.AudioCredits,"音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)
 CC BY 4.0 — creativecommons.org/licenses/by/4.0/
 来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532

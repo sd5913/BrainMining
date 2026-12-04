@@ -1,4 +1,6 @@
 #include "MobileUIWidgets.h"
+#include "MobileTaskGuide.h"
+#include "MiningMenuStyle.h"
 #include "MiningLocalizationSubsystem.h"
 #include "MiningUISounds.h"
 #include "BrainMiningFonts.h"
@@ -9,6 +11,7 @@
 #include "MiningCharacterMovementComponent.h"
 #include "MiningComponent.h"
 #include "MiningExperienceSubsystem.h"
+#include "MiningSaveSubsystem.h"
 #include "MiningCollection.h"
 #include "EndingEmergence.h"
 #include "EngineUtils.h"
@@ -89,15 +92,32 @@ namespace
             [SNew(SImage).Image(Brush(Name)).ColorAndOpacity(Color)];
     }
 
-    TSharedRef<SButton> IconButton(FName Name, TFunction<void()> Action, bool bPrimary = false)
+    TSharedRef<SButton> IconButton(FName Name, TFunction<void()> Action, bool bPrimary = false, float GlyphSize = 52.f)
     {
         return SNew(SButton).Tag(Name).ButtonStyle(MobileButtonStyle()).HAlign(HAlign_Center).VAlign(VAlign_Center)
             .ButtonColorAndOpacity(bPrimary ? Gold() : Ink())
             .OnClicked_Lambda([Action]() { Action(); return FReply::Handled(); })
-            [Glyph(Name, 52, bPrimary ? Ink() : Cream())];
+            [Glyph(Name, GlyphSize, bPrimary ? Ink() : Cream())];
     }
 
-    enum class EMobileMenuPage : uint8 { Pause, Upgrade, Sound, Controls, Help, Quit };
+    TSharedRef<SButton> PressedIconButton(FName Name, float Size, TFunction<void()> Action)
+    {
+        static const FButtonStyle Style = [] {
+            FButtonStyle Result = *MobileButtonStyle();
+            FSlateBrush Normal = *Brush(TEXT("panel")), Pressed = Normal;
+            Normal.TintColor = Ink();
+            Pressed.TintColor = Gold();
+            Result.SetNormal(Normal).SetHovered(Normal).SetPressed(Pressed)
+                .SetNormalForeground(Cream()).SetHoveredForeground(Cream()).SetPressedForeground(Ink());
+            return Result;
+        }();
+        return SNew(SButton).Tag(Name).ButtonStyle(&Style).HAlign(HAlign_Center).VAlign(VAlign_Center)
+            .OnClicked_Lambda([Action] { Action(); return FReply::Handled(); })
+            [SNew(SBox).WidthOverride(Size).HeightOverride(Size)
+                [SNew(SImage).Image(Brush(Name)).ColorAndOpacity(FSlateColor::UseForeground())]];
+    }
+
+    enum class EMobileMenuPage : uint8 { Pause, Upgrade, Sound, Controls, Help, Stuck, Quit };
 
     class SMobileGameMenu : public SCompoundWidget
     {
@@ -113,6 +133,9 @@ namespace
             Controller = Args._Controller;
             Owner = Args._Owner;
             bCanOpenCollection = MiningMobileUI::CanOpenCollection(Controller.Get());
+            bCanSave = Controller.IsValid() && !Controller->IsPaused() && !Controller->bShowMouseCursor &&
+                !Controller->IsMoveInputIgnored() && !Controller->IsLookInputIgnored() &&
+                Controller->GetWorld()->GetMapName().EndsWith(TEXT("Lvl_MainGame"));
             ChangePage(Args._Upgrade ? EMobileMenuPage::Upgrade : EMobileMenuPage::Pause);
         }
 
@@ -140,11 +163,15 @@ namespace
             if (Owner.IsValid()) Owner->CloseMenu();
         }
 
-        TSharedRef<SWidget> RowButton(FName Name, TFunction<void()> Action, bool bPrimary = false)
+        TSharedRef<SWidget> MenuRow(TSharedRef<SButton> Button)
         {
-            auto Button = IconButton(Name, Action, bPrimary);
             if (!FirstButton) FirstButton = Button;
             return SNew(SBox).HeightOverride(96)[Button];
+        }
+
+        TSharedRef<SWidget> RowButton(FName Name, TFunction<void()> Action, bool bPrimary = false)
+        {
+            return MenuRow(IconButton(Name, Action, bPrimary));
         }
 
         void ChangePage(EMobileMenuPage Next)
@@ -158,8 +185,8 @@ namespace
                 [SNew(SBox).WidthOverride(80).HeightOverride(80)[CloseButton]];
             if (Page == EMobileMenuPage::Pause)
             {
-                auto Resume = RowButton(TEXT("play"), [this]() { Close(); }, true);
-                auto Collection = RowButton(TEXT("gem"), [this]() { if (Owner.IsValid()) Owner->OpenPauseCollection(); });
+                auto Resume = MenuRow(PressedIconButton(TEXT("play"), 52.f, [this]() { Close(); }));
+                auto Collection = RowButton(TEXT("collection"), [this]() { if (Owner.IsValid()) Owner->OpenPauseCollection(); });
                 Collection->SetEnabled(bCanOpenCollection);
                 Rows->AddSlot().AutoHeight().Padding(0, 0, 0, 24)
                     [SNew(SHorizontalBox)
@@ -170,17 +197,29 @@ namespace
                         + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 12, 0)[RowButton(TEXT("sound"), [this]() { ChangePage(EMobileMenuPage::Sound); })]
                         + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 12, 0)[RowButton(TEXT("sliders"), [this]() { ChangePage(EMobileMenuPage::Controls); })]
                         + SHorizontalBox::Slot().FillWidth(1)[RowButton(TEXT("help"), [this]() { ChangePage(EMobileMenuPage::Help); })]];
-                const auto MenuOwner = Owner;
                 Rows->AddSlot().AutoHeight()
                     [SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().FillWidth(1).Padding(0, 0, 12, 0)
                             [SNew(SBox).HeightOverride(96)
                                 [SNew(SButton).Tag(TEXT("MobileGMTools")).ButtonStyle(MobileButtonStyle())
                                     .HAlign(HAlign_Center).VAlign(VAlign_Center).ButtonColorAndOpacity(Ink())
-                                    .OnClicked_Lambda([MenuOwner]() { if (MenuOwner.IsValid()) MenuOwner->OpenMobileDeveloperMenu(); return FReply::Handled(); })
-                                    [SNew(STextBlock).Text(FText::FromString(TEXT("GM 工具")))
+                                    .OnClicked_Lambda([this]() { ChangePage(EMobileMenuPage::Stuck); return FReply::Handled(); })
+                                    [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Pause.Stuck")))
                                         .Font(BrainMiningFonts::Style("Bold", 26)).ColorAndOpacity(Cream())]]]
                         + SHorizontalBox::Slot().FillWidth(1)[RowButton(TEXT("door"), [this]() { ChangePage(EMobileMenuPage::Quit); })]];
+            }
+            else if (Page == EMobileMenuPage::Stuck)
+            {
+                Rows->AddSlot().AutoHeight().Padding(0, 12, 0, 30)
+                    [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Mobile.StuckQuestion"))).AutoWrapText(true)
+                        .Font(BrainMiningFonts::Style("Bold", 26)).ColorAndOpacity(Ink())];
+                Rows->AddSlot().AutoHeight().Padding(0, 0, 0, 24)
+                    [RowButton(TEXT("back"), [this]() { ChangePage(EMobileMenuPage::Pause); })];
+                const auto MenuOwner = Owner;
+                Rows->AddSlot().AutoHeight()[RowButton(TEXT("check"), [MenuOwner]()
+                {
+                    if (MenuOwner.IsValid()) MenuOwner->OpenMobileDeveloperMenu();
+                }, true)];
             }
             else if (Page == EMobileMenuPage::Quit)
             {
@@ -188,6 +227,8 @@ namespace
                 Rows->AddSlot().AutoHeight().Padding(0, 0, 0, 24)[RowButton(TEXT("check"), [this]()
                 {
                     auto* Player = Controller.Get();
+                    if (Player && bCanSave)
+                        Player->GetGameInstance()->GetSubsystem<UMiningSaveSubsystem>()->SaveProgress();
                     Close();
                     if (Player) UKismetSystemLibrary::QuitGame(Player, Player, EQuitPreference::Quit, false);
                 }, true)];
@@ -335,9 +376,9 @@ namespace
                 TWeakObjectPtr<UMiningHapticsSubsystem> WeakHaptics(Haptics);
                 Rows->AddSlot().AutoHeight().Padding(0, 12)
                     [SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 24, 0)[Glyph(TEXT("vibration"), 36, Ink())]
-                        + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SCheckBox)
-                            .IsChecked_Lambda([WeakHaptics]() { return WeakHaptics.IsValid() && WeakHaptics->bEnabled ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
-                            .OnCheckStateChanged_Lambda([WeakHaptics](ECheckBoxState State) { if (WeakHaptics.IsValid()) WeakHaptics->SetEnabled(State == ECheckBoxState::Checked); })]];
+                        + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SButton).ButtonStyle(MiningMenuStyle::Button()).HAlign(HAlign_Center)
+                            .OnClicked_Lambda([WeakHaptics](){if(WeakHaptics.IsValid())WeakHaptics->SetEnabled(!WeakHaptics->bEnabled);return FReply::Handled();})
+                            [MiningMenuStyle::SwitchTrack(TAttribute<bool>::CreateLambda([WeakHaptics](){return WeakHaptics.IsValid() && WeakHaptics->bEnabled;}))]]];
             }
         }
 
@@ -346,6 +387,7 @@ namespace
         EMobileMenuPage Page = EMobileMenuPage::Pause;
         bool bSettingsChanged = false;
         bool bCanOpenCollection = false;
+        bool bCanSave = false;
     };
 }
 
@@ -373,23 +415,26 @@ TSharedRef<SWidget> MiningMobileUI::MakeToolbar(ABrainMiningPlayerController* Co
     {
         return Player.IsValid() && (Player->IsMobileBackVisible() || Player->GetMobileActionLabel() == TEXT("CLICK") || (Player->IsMobileThoughtVisible() && Player->bShowMouseCursor)) ? EVisibility::Visible : EVisibility::Collapsed;
     }));
-    auto Upgrade = IconButton(TEXT("up"), [Player]() { if (Player.IsValid()) Player->HandleMobileUpgrade(); });
-    Upgrade->SetVisibility(TAttribute<EVisibility>::CreateLambda([Player]() { return Player.IsValid() && Player->IsMobileUpgradeVisible() && !Player->IsMoveInputIgnored() && !Player->IsLookInputIgnored() ? EVisibility::Visible : EVisibility::Collapsed; }));
-    TSharedRef<SOverlay> Toolbar = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
-    TWeakPtr<SOverlay> WeakToolbar(Toolbar);
-    Toolbar->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top)
-        [SNew(SSafeZone).Visibility(EVisibility::SelfHitTestInvisible)
-            [SNew(SDPIScaler).DPIScale_Lambda([WeakToolbar]() { const auto Widget = WeakToolbar.Pin(); return Widget ? WidgetScale(*Widget) : 1.f; })
-                [SNew(SBox).Padding(32).Visibility_Lambda([Player]()
-                {
-                    if (!Player.IsValid() || AMiningOpening::IsOpening(Player->GetWorld()) || Player->IsAudioSettingsOpen()) return EVisibility::Collapsed;
-                    const auto* Menu = Player->GetGameInstance()->GetSubsystem<UMiningExperienceSubsystem>();
-                    return Menu && Menu->IsMenuOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
-                })[SNew(SHorizontalBox)
-                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 32, 0)[SNew(SBox).WidthOverride(100).HeightOverride(96)[Back]]
-                    + SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 32, 0)[SNew(SBox).WidthOverride(100).HeightOverride(96)[Upgrade]]
-                    + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(100).HeightOverride(96)
-                        [IconButton(TEXT("pause"), [Player]() { if (Player.IsValid()) Player->HandleMobilePause(); }, true)]]]]]];
+    const auto Toolbar = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
+    const auto SafeArea = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
+    const auto Controls = SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible);
+    const TWeakPtr<SOverlay> WeakSafeArea(SafeArea);
+    Toolbar->AddSlot()[SNew(SSafeZone).Visibility(EVisibility::SelfHitTestInvisible)[SafeArea]];
+    SafeArea->AddSlot()[SNew(SDPIScaler).Visibility(EVisibility::SelfHitTestInvisible)
+        .DPIScale_Lambda([WeakSafeArea](){const auto W = WeakSafeArea.Pin(); return W ? WidgetScale(*W) : 1.f;})
+        [Controls]];
+    Controls->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(48,106,0,0))
+        [MakeTaskGuide(Controller)];
+    Controls->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0,32,48,0))
+        [SNew(SHorizontalBox).Visibility_Lambda([Player]()
+        {
+            if (!Player.IsValid() || AMiningOpening::IsOpening(Player->GetWorld()) || Player->IsAudioSettingsOpen()) return EVisibility::Collapsed;
+            const auto* Menu = Player->GetGameInstance()->GetSubsystem<UMiningExperienceSubsystem>();
+            return Menu && Menu->IsMenuOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+        })
+        + SHorizontalBox::Slot().AutoWidth().Padding(0,0,12,0)[SNew(SBox).WidthOverride(64).HeightOverride(64)[Back]]
+        + SHorizontalBox::Slot().AutoWidth()[SNew(SBox).WidthOverride(64).HeightOverride(64)
+            [PressedIconButton(TEXT("pause"), 30.f, [Player]() { if (Player.IsValid()) Player->HandleMobilePause(); })]]];
     return Toolbar;
 }
 
@@ -398,7 +443,7 @@ bool UMiningExperienceSubsystem::OpenMobileDeveloperMenu()
     auto* Player = MenuController.IsValid() ? Cast<ABrainMiningPlayerController>(MenuController.Get()) : nullptr;
     if (!Menu || !bPauseMenu || bQuitConfirmation || !Player || !Player->IsUsingTouchControls()) return false;
     CloseMenu();
-    if (ToggleDeveloperMenu()) return true;
+    if (BuildMenu(true, true)) return true;
     ToggleMobileMenu();
     return false;
 }

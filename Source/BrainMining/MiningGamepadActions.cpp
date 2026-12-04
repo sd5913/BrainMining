@@ -7,6 +7,7 @@
 #include "MiningProgressionComponent.h"
 #include "MiningAudioComponent.h"
 #include "MiningCollection.h"
+#include "MiningCollectionWidget.h"
 #include "MiningExperienceSubsystem.h"
 #include "MiningEncounterPlayer.h"
 #include "StartRoom/MiningOpening.h"
@@ -179,8 +180,13 @@ void UMiningGamepadSubsystem::Dispatch(EMiningInputAction Action, bool bPressed)
     {
         if (Action == EMiningInputAction::Tool)
             if (auto* Field = FindGamepadActionActor<AMiningCollectionField>(Player->GetWorld(), [](auto* Candidate) { return Candidate->bCatalogueOpen; })) Field->ResetPreview();
-        if (Action == EMiningInputAction::Bomb) Navigate(1);
-        if (Action == EMiningInputAction::ClearThought) Navigate(-1);
+        if (Action == EMiningInputAction::Bomb || Action == EMiningInputAction::ClearThought)
+        {
+            const int32 Step = Action == EMiningInputAction::Bomb ? 1 : -1;
+            auto* Field = FindGamepadActionActor<AMiningCollectionField>(Player->GetWorld(), [](auto* Candidate) { return Candidate->bCatalogueOpen; });
+            if (Field && Field->CatalogueWidget) Field->CatalogueWidget->TurnCollectionPage(Step);
+            else Navigate(Step);
+        }
         return;
     }
     if (Context == EMiningInputContext::Menu)

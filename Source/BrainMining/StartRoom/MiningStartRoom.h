@@ -54,6 +54,9 @@ private:
     UPROPERTY(Transient) TObjectPtr<class UPostProcessComponent> PropHighlight;
     TWeakObjectPtr<AActor> HighlightedProp;
     bool bTitleTriggered = false;
+    bool bVisitedShaftBase = false;
+    bool bReachedShaftLanding = false;
+    bool bComfortHintShown = false;
     void ReleasePlayer();
     TWeakObjectPtr<APawn> Player;
     TWeakObjectPtr<UMiningComponent> Mining;

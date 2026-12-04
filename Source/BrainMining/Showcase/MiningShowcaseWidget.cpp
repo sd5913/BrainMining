@@ -1,4 +1,6 @@
 #include "Showcase/MiningShowcase.h"
+#include "MiningLocalizationSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "BrainMiningFonts.h"
 #include "Showcase/MiningTreasure.h"
 #include "MiningInteractionHUDWidget.h"
@@ -59,7 +61,7 @@ TSharedRef<SWidget> UMiningShowcaseWidget::RebuildWidget()
             ]
             + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(16)
             [SNew(STextBlock).Font(MiningShowcaseUI::Font(12)).ColorAndOpacity(FLinearColor(.5f,.9f,.85f))
-                .Visibility(EVisibility::HitTestInvisible).Text(FText::FromString(TEXT("F2 提示  ·  F5 重开本区  ·  F8 退出交互（不传送）")))];
+                .Visibility(EVisibility::HitTestInvisible).Text((MiningText::UsesTouchPrompts() ? FText::GetEmpty() : FText::FromString(TEXT("F2 提示  ·  F5 重开本区  ·  F8 退出交互（不传送）"))))];
     }
     TSharedRef<SVerticalBox> Left = SNew(SVerticalBox);
     TSharedRef<SVerticalBox> Right = SNew(SVerticalBox);
@@ -95,7 +97,7 @@ TSharedRef<SWidget> UMiningShowcaseWidget::RebuildWidget()
     return SNew(SOverlay)
         + SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(18)
         [
-            SNew(STextBlock).Font(MiningShowcaseUI::Font(13)).Text(FText::FromString(TEXT("F5 重开  ·  F8 返回大厅")))
+            SNew(STextBlock).Font(MiningShowcaseUI::Font(13)).Text((MiningText::UsesTouchPrompts() ? FText::GetEmpty() : FText::FromString(TEXT("F5 重开  ·  F8 返回大厅"))))
             .ColorAndOpacity(FLinearColor(0.5f, 0.9f, 0.85f))
             .Visibility_Lambda([this]() { return Director.IsValid() && Director->IsModalActive() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
         ]
@@ -120,8 +122,8 @@ TSharedRef<SWidget> UMiningShowcaseWidget::RebuildWidget()
                         if (!Director.IsValid()) return FText::GetEmpty();
                         if (Director->Exhibits.IsValidIndex(Director->ActiveIndex)) return Director->Exhibits[Director->ActiveIndex].Instructions;
                         const int32 Nearby = Director->GetNearbyExhibit();
-                        if (Director->Exhibits.IsValidIndex(Nearby)) return FText::Format(FText::FromString(TEXT("按 E 进入：{0}")), Director->Exhibits[Nearby].Title);
-                        return FText::FromString(TEXT("WASD 移动 · 走近编号展台按 E\nF2 打开展区目录"));
+                        if (Director->Exhibits.IsValidIndex(Nearby)) return FText::Format((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.EnterExhibit")) : FText::FromString(TEXT("按 E 进入：{0}"))), Director->Exhibits[Nearby].Title);
+                        return (MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.ExhibitRoute")) : FText::FromString(TEXT("WASD 移动 · 走近编号展台按 E\nF2 打开展区目录")));
                     })]
                     + SVerticalBox::Slot().AutoHeight()
                     [SNew(STextBlock).Font(MiningShowcaseUI::Font(13)).ColorAndOpacity(FLinearColor(0.65f, 0.75f, 0.8f)).WrapTextAt(335)
@@ -142,14 +144,14 @@ TSharedRef<SWidget> UMiningShowcaseWidget::RebuildWidget()
                         + SVerticalBox::Slot().AutoHeight()
                         [SNew(STextBlock).Text(FText::FromString(TEXT("BRAIN MINING  /  功能展示馆"))).Font(BrainMiningFonts::Title(30)).ColorAndOpacity(FLinearColor(0.3f, 0.95f, 0.82f))]
                         + SVerticalBox::Slot().AutoHeight().Padding(0, 12, 0, 14)
-                        [SNew(STextBlock).Text(FText::FromString(TEXT("四个分支 · 十一个展区 · 同一世界按需加载\n每次进入重新体验；F5 重开当前展区，F8 返回大厅。"))).Font(MiningShowcaseUI::Font(17)).ColorAndOpacity(FLinearColor(0.7f, 0.8f, 0.86f))]
+                        [SNew(STextBlock).Text((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.Directory")) : FText::FromString(TEXT("四个分支 · 十一个展区 · 同一世界按需加载\n每次进入重新体验；F5 重开当前展区，F8 返回大厅。")))).Font(MiningShowcaseUI::Font(17)).ColorAndOpacity(FLinearColor(0.7f, 0.8f, 0.86f))]
                         + SVerticalBox::Slot().FillHeight(1)
                         [SNew(SHorizontalBox) + SHorizontalBox::Slot().FillWidth(1)[Left] + SHorizontalBox::Slot().FillWidth(1)[Right]]
                         + SVerticalBox::Slot().AutoHeight().Padding(0, 12)
                         [SNew(STextBlock).Font(MiningShowcaseUI::Font(15)).WrapTextAt(1000).Text_Lambda([this]() { return Director.IsValid() ? Director->Status : FText::GetEmpty(); })]
                         + SVerticalBox::Slot().AutoHeight()
                         [SNew(SButton).ContentPadding(10).OnClicked_Lambda([this]() { if (Director.IsValid()) Director->SetMenuOpen(false); return FReply::Handled(); })
-                            [SNew(STextBlock).Text(FText::FromString(TEXT("关闭目录，自由参观大厅  [F2]"))).Font(MiningShowcaseUI::Font(17)).Justification(ETextJustify::Center)]]
+                            [SNew(STextBlock).Text((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.CloseDirectory")) : FText::FromString(TEXT("关闭目录，自由参观大厅  [F2]")))).Font(MiningShowcaseUI::Font(17)).Justification(ETextJustify::Center)]]
                     ]
                 ]
             ]

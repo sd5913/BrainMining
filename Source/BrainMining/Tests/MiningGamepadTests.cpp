@@ -8,6 +8,7 @@
 #include "MiningComponent.h"
 #include "MiningEncounterPlayer.h"
 #include "MiningCollection.h"
+#include "MiningCollectionWidget.h"
 #include "MiningProgressionComponent.h"
 #include "MiningCharacterMovementComponent.h"
 #include "MiningBombToolComponent.h"
@@ -24,6 +25,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Character.h"
 #include "Misc/AutomationTest.h"
+#include "MiningLocalizationSubsystem.h"
 #include "Misc/ScopeExit.h"
 #include <limits>
 
@@ -120,9 +122,12 @@ bool FMiningGamepadContextTest::RunTest(const FString&)
     Run.Hand = {ERoomCard::Laser};
     Input->HandleButton(EKeys::Gamepad_FaceButton_Left, true);
     TestFalse(TEXT("Entering cards releases the previous mining hold"), Mining->IsMiningActive());
-    TestTrue(TEXT("X cannot select cards"), Run.Staged.IsEmpty());
+    TestTrue(TEXT("X with an empty selection stages the hand before playing"), Run.Staged.Contains(0) && Run.Phase == ECardRoomPhase::Choosing);
     Input->HandleButton(EKeys::Gamepad_FaceButton_Left, false);
-    TestTrue(TEXT("Card game displays selection and play hints"), Input->GetHint().Contains(TEXT("A 选中/取消")) && Input->GetHint().Contains(TEXT("X 出牌")));
+    const FString PlayLabel = FText::Format(MiningText::Get(TEXT("UI.Pad.Play")), Run.Staged.Num(), Run.Hand.Num()).ToString();
+    TestTrue(TEXT("Card game displays selection and play hints"), Input->GetHint().Contains(FString(TEXT("A ")) + MiningText::Get(TEXT("UI.Pad.Toggle")).ToString()) && Input->GetHint().Contains(FString(TEXT("X ")) + PlayLabel));
+    Cards->ToggleCardSelection(0);
+    TestTrue(TEXT("Mouse can clear the staged card"), Run.Staged.IsEmpty());
     Cards->ToggleCardSelection(0);
     TestTrue(TEXT("Mouse selection action stages the chosen card"), Run.Staged.Contains(0));
     Input->HandleButton(EKeys::Gamepad_Special_Right, true);
@@ -150,6 +155,17 @@ bool FMiningGamepadContextTest::RunTest(const FString&)
     Input->HandleButton(EKeys::Gamepad_RightTrigger, true);
     TestTrue(TEXT("Catalogue has its own context"), Input->GetContext() == EMiningInputContext::Catalogue);
     TestFalse(TEXT("RT in catalogue cannot mine"), Mining->IsMiningActive());
+    Catalogue->bCatalogueOnly = true;
+    Catalogue->CatalogueWidget = NewObject<UMiningCollectionWidget>(Instance);
+    const auto Ids = Catalogue->CatalogueIds();
+    Catalogue->SelectItem(Ids[3]);
+    Catalogue->CatalogueWidget->SetCollection(Catalogue);
+    Input->HandleButton(EKeys::Gamepad_DPad_Right, true);
+    Input->HandleButton(EKeys::Gamepad_DPad_Right, false);
+    TestEqual(TEXT("D-pad crosses the four-item page boundary"), Catalogue->SelectedId, Ids[4]);
+    Input->HandleButton(EKeys::Gamepad_RightShoulder, true);
+    Input->HandleButton(EKeys::Gamepad_RightShoulder, false);
+    TestEqual(TEXT("Shoulder advances from the visible selection page"), Catalogue->SelectedId, Ids[8]);
     Catalogue->bCatalogueOpen = false;
     Input->ResetDevice();
     auto* Wallet = Instance->GetSubsystem<UMiningWalletSubsystem>();
@@ -163,7 +179,7 @@ bool FMiningGamepadContextTest::RunTest(const FString&)
     Pawn->AddInstanceComponent(Progression);
     TestTrue(TEXT("Fixture initializes the complete progression components"), Progression->InitializeProgression());
     TestTrue(TEXT("Fixture can afford the next upgrade"), Progression->CanUpgradePickaxe());
-    TestTrue(TEXT("Exploration hints show LT upgrade"), Input->GetHint().Contains(TEXT("LT 升级")));
+    TestTrue(TEXT("Exploration hints show LT upgrade"), Input->GetHint().Contains(FString(TEXT("LT ")) + MiningText::Get(TEXT("UI.Pad.Upgrade")).ToString()));
     TestFalse(TEXT("Exploration hints no longer offer a map"), Input->GetHint().Contains(TEXT("地图")));
     Input->HandleButton(EKeys::Gamepad_DPad_Right, true);
     Input->HandleButton(EKeys::Gamepad_DPad_Right, false);
@@ -208,7 +224,7 @@ bool FMiningGamepadContextTest::RunTest(const FString&)
     Input->HandleButton(EKeys::Gamepad_LeftTrigger, true);
     Input->HandleButton(EKeys::Gamepad_LeftTrigger, false);
     TestEqual(TEXT("Insufficient resources preserve the current level"), Progression->GetLevel(0), 2);
-    TestTrue(TEXT("Failed purchase gives inline feedback"), Input->GetHint().Contains(TEXT("资源不足")));
+    TestTrue(TEXT("Failed purchase gives inline feedback"), Input->GetHint().Contains(MiningText::Get(TEXT("UI.Pad.Rejected")).ToString()));
     TestTrue(TEXT("Rejected LT purchase emits distinct vibration"), Haptics->IsCueActive(EMiningHapticCue::UpgradeRejected));
     Input->ResetDevice();
     auto* ReplacementPawn = World->SpawnActor<ACharacter>();

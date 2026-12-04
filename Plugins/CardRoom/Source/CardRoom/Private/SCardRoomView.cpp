@@ -100,7 +100,8 @@ int32 SCardRoomView::OnPaint(const FPaintArgs&,const FGeometry& G,const FSlateRe
         };
         Health(false,R.RivalHP,110); Health(true,R.PlayerHP,755);
     }
-    if(R.Phase==ECardRoomPhase::Choosing)
+    const bool bMobileReward = (PLATFORM_ANDROID || PLATFORM_IOS) && R.Phase == ECardRoomPhase::Victory;
+    if(R.Phase==ECardRoomPhase::Choosing || bMobileReward)
     {
         const auto Confirm = ConfirmRect();
         const bool Reward = R.Phase == ECardRoomPhase::Victory;

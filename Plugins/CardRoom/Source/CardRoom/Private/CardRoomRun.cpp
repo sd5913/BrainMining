@@ -23,7 +23,7 @@ bool FCardRoomRun::Unstage(int32 Index)
 bool FCardRoomRun::CanConfirm() const { return Phase == ECardRoomPhase::Choosing && !Hand.IsEmpty() && Staged.Num() == Hand.Num(); }
 bool FCardRoomRun::Confirm()
 {
-    if (!CanConfirm()) { if (Phase == ECardRoomPhase::Choosing) Message = TEXT("点击选中本回合的牌，再按空格打出。"); return false; }
+    if (!CanConfirm()) { if (Phase == ECardRoomPhase::Choosing) Message = TEXT("选中本回合的牌后再出牌。"); return false; }
     SetPhase(ECardRoomPhase::Resolving); bPlayerResolved = bRivalResolved = false;
     const TCHAR* Names[] = { TEXT(""), TEXT("激光弹！"), TEXT("这张牌……味道有点大。"), TEXT("火 + 激光弹！点燃还未散去的毒气。"), TEXT("17 张牌，最后一搏！") };
     Message = Names[Round]; return true;

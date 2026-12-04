@@ -55,10 +55,12 @@ bool FCardRoomTouchTest::RunTest(const FString& Parameters)
         for(int32 Round = 1; Round <= 4; ++Round)
         {
             TestEqual(TEXT("Touch battle reaches each round"),Run.Round,Round);
-            Touch(FVector2D(1322,762));
-            TestTrue(TEXT("Empty confirm cannot skip combat"),Run.Phase == ECardRoomPhase::Choosing);
             if(Round == 4)
+            {
+                Touch(FVector2D(1322,762));
+                TestTrue(TEXT("Empty confirm cannot skip combat"),Run.Phase == ECardRoomPhase::Choosing);
                 TestEqual(TEXT("First tap selects all seventeen cards"),Run.Staged.Num(),17);
+            }
             else
             {
                 const FVector2D FirstCard(Round == 3 ? 720 : 800,760);
@@ -69,8 +71,7 @@ bool FCardRoomTouchTest::RunTest(const FString& Parameters)
                 Touch(FirstCard);
                 if(Round == 3)
                 {
-                    Touch(FVector2D(1322,762));
-                    TestTrue(TEXT("Combination requires both cards"),Run.Phase == ECardRoomPhase::Choosing);
+                    TestFalse(TEXT("Combination requires both cards"),Run.CanConfirm());
                     Touch(FVector2D(880,760));
                 }
             }

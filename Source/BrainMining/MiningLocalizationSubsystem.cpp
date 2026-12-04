@@ -1,5 +1,10 @@
 #include "MiningLocalizationSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "MiningAchievementProvider.h"
+#include "Internationalization/StringTableCore.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Widgets/Input/SVirtualJoystick.h"
 #include "BrainMiningFonts.h"
 #include "MiningMenuStyle.h"
 #include "HAL/PlatformMisc.h"
@@ -35,10 +40,32 @@ namespace MiningText
         }
     }
 
+    bool UsesTouchPrompts()
+    {
+        static const bool Forced=FParse::Param(FCommandLine::Get(),TEXT("MobileUI"));
+        return PLATFORM_ANDROID || PLATFORM_IOS || Forced || FPlatformMisc::GetUseVirtualJoysticks();
+    }
+
+    static FText ResolveKey(const FString& Key)
+    {
+        const FString Variant=TEXT("Touch.")+Key;
+        const auto Table=FStringTableRegistry::Get().FindStringTable(TEXT("BrainMining.Game"));
+        return FText::FromStringTable(TEXT("BrainMining.Game"),Table && Table->FindEntry(FTextKey(Variant))?Variant:Key);
+    }
+
+    FText ResolveTouchSubtitle(const FText& Authored)
+    {
+        FName TableId;
+        FString Key;
+        if(UsesTouchPrompts() && FTextInspector::GetTableIdAndKey(Authored,TableId,Key) && TableId==TEXT("BrainMining.Game"))
+            return ResolveKey(Key);
+        return Authored;
+    }
+
     FText Get(const TCHAR* Key)
     {
         RegisterTables();
-        return FText::FromStringTable(TEXT("BrainMining.Game"), Key);
+        return UsesTouchPrompts()?ResolveKey(Key):FText::FromStringTable(TEXT("BrainMining.Game"), Key);
     }
 }
 

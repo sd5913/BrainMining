@@ -1,4 +1,11 @@
 {
+  "UI.Switch.On": {"zh-Hans":"开","en":"On","zh-Hant":"開"},
+  "UI.Switch.Off": {"zh-Hans":"关","en":"Off","zh-Hant":"關"},
+  "UI.Settings.FirstFlightComfort": {
+    "zh-Hans": "如果感觉不适，可在设置中调整镜头移动和视野",
+    "en": "If you feel uncomfortable, you can adjust camera movement and field of view in Settings.",
+    "zh-Hant": "如果感覺不適，可在設定中調整鏡頭移動和視野"
+  },
   "UI.Mineral.Copper": {
     "zh-Hans": "铜矿",
     "en": "Copper",
@@ -338,5 +345,25 @@
     "zh-Hans": "音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n编辑：48 kHz 转换、循环交叉淡化和音量调整。\n音效：Kenney / rubberduck — CC0；项目合成工具音效\n音量设置：松开 Tab 后按 F8；关闭时自动保存",
     "en": "Music: Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\nSource: incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\nEdited: 48 kHz conversion, loop crossfade and volume adjustment.\nSound effects: Kenney / rubberduck — CC0; project-synthesized tool sounds\nVolume: release Tab, then press F8. Settings save when closed.",
     "zh-Hant": "音樂：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n來源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n編輯：48 kHz 轉換、循環交叉淡化和音量調整。\n音效：Kenney / rubberduck — CC0；專案合成工具音效\n音量設定：鬆開 Tab 後按 F8；關閉時自動儲存"
+  },
+  "UI.Mobile.StuckQuestion": {
+    "zh-Hans": "此举将打开游戏 GM 控制台。确认打开吗？",
+    "zh-Hant": "此舉將開啟遊戲 GM 控制台。確認開啟嗎？",
+    "en": "This will open the in-game GM console. Open it now?"
+  },
+  "UI.Pause.Stuck": {
+    "zh-Hans": "遭遇阻塞",
+    "zh-Hant": "遭遇阻塞",
+    "en": "Stuck?"
+  },
+  "UI.Pause.StuckHint": {
+    "zh-Hans": "按 Ctrl + F10 开启 GM 控制台。",
+    "zh-Hant": "按 Ctrl + F10 開啟 GM 控制台。",
+    "en": "Press Ctrl + F10 to open the GM console."
+  },
+  "UI.Pause.GotIt": {
+    "zh-Hans": "知道了",
+    "zh-Hant": "知道了",
+    "en": "Got it"
   }
 }

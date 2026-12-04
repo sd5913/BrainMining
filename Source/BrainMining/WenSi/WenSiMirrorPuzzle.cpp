@@ -4,6 +4,7 @@
 #include "MiningGamepadSubsystem.h"
 #include "BrainMiningFonts.h"
 #include "MiningInteractionTrace.h"
+#include "BrainMiningPlayerController.h"
 #include "WenSi/MouseMuseumPortal.h"
 #include "Components/WidgetComponent.h"
 #include "Widgets/Text/STextBlock.h"
@@ -340,8 +341,9 @@ void AWenSiMirrorExhibit::Apply()
  }
  if(ConductiveFX)
  {
-  ConductiveFX->SetVisibility(Word==EWenSiMirrorWord::Conductive);
-  if(Word==EWenSiMirrorWord::Conductive)ConductiveFX->Activate(true);else ConductiveFX->Deactivate();
+  const bool ShowWorldSparks=!IsSelf(this) && Word==EWenSiMirrorWord::Conductive;
+  ConductiveFX->SetVisibility(ShowWorldSparks);
+  if(ShowWorldSparks)ConductiveFX->Activate(true);else ConductiveFX->Deactivate();
  }
  for(auto Arc:ConductiveArcs)Arc->SetVisibility(Word==EWenSiMirrorWord::Conductive);
  ConductiveClock=0;
@@ -446,6 +448,7 @@ void AWenSiMirrorExhibit::UpdateMirror()
  {
   if(*It==this || *It==PC->GetPawn())continue;
   auto Exhibit=Cast<AWenSiMirrorExhibit>(*It);
+  if(*It!=MirrorPresence && It->GetOwner() && IsSelf(Cast<AWenSiMirrorExhibit>(It->GetOwner()))) {Capture->HiddenActors.Add(*It);continue;}
   if(Kind==11 && Exhibit && Exhibit->Kind==7){Capture->HiddenActors.Add(*It);continue;}
   const FBox Bounds=Exhibit?ExhibitBounds(Exhibit):It->GetComponentsBoundingBox(true);
   if(!Bounds.IsValid)continue;
@@ -684,7 +687,7 @@ void AWenSiMirrorPuzzle::SwapThoughts()
 {
  auto* Controller=GetWorld()->GetFirstPlayerController();
  if(!bAreaActive || bComplete || IsSwapping() || !Controller || Controller->IsPaused())return;
- if(auto* Hall=AMiningExhibitHall::Find(GetWorld());Hall && Hall->IsInteractionOpen())return;
+ if(auto* Hall=AMiningExhibitHall::Find(GetWorld());Hall && !bEditing && Hall->IsInteractionOpen())return;
  if(!Thoughts[0].IsValid() || !Thoughts[1].IsValid())return;
  RefreshSelfThoughts();
  if(Thoughts[0]==Thoughts[1] || (IsSelf(Thoughts[0].Get()) && IsSelf(Thoughts[1].Get())))return;
@@ -834,6 +837,9 @@ void AWenSiMirrorPuzzle::Tick(float Dt)
 void AWenSiMirrorPuzzle::ResetPuzzle()
 {
  ++ResetCount;
+ ResetHold.Reset();
+ if(auto* Controller=Cast<ABrainMiningPlayerController>(GetWorld()->GetFirstPlayerController()); Controller && Controller->IsUsingTouchControls())
+  Controller->ResetMobileInput();
  if(MousePortal)MousePortal->Cancel();
  CancelSwap();
  UMiningRoomAudioSubsystem::Emit(this,TEXT("S_Reset"),.4f);

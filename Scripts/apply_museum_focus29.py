@@ -31,7 +31,21 @@ m.set_editor_property('blendable_location',unreal.BlendableLocation.BL_SCENE_COL
 bindings={name:(node(m,unreal.MaterialExpressionSceneTexture,scene_texture_id=tex),'Color') for name,tex in [('Base',unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0),('Depth',unreal.SceneTextureId.PPI_SCENE_DEPTH),('Mask',unreal.SceneTextureId.PPI_CUSTOM_DEPTH),('Stencil',unreal.SceneTextureId.PPI_CUSTOM_STENCIL)]}
 custom(m,r'''
 #if SHADING_PATH_MOBILE
-return Base.rgb;
+float2 uv=GetDefaultSceneTextureUV(Parameters,PPI_CustomDepth);
+float2 texel=View.BufferSizeAndInvSize.zw;
+float2 viewPixel=GetViewportUV(Parameters)*View.ViewSizeAndInvSize.xy;
+if(any(viewPixel<4.0)||any(viewPixel>View.ViewSizeAndInvSize.xy-4.0))return Base.rgb;
+float edge=0;
+const float2 directions[4]={float2(-1,0),float2(1,0),float2(0,-1),float2(0,1)};
+[unroll]for(int i=0;i<4;++i){
+ float2 p=uv+directions[i]*texel*2.0;
+ float id=MobileSceneTextureLookup(Parameters,PPI_CustomStencil,p).r;
+ if(abs(id-Stencil.r)<0.5 || !((id>=20 && id<=40) || id==250))continue;
+ float cd=MobileSceneTextureLookup(Parameters,PPI_CustomDepth,p).r;
+ float sd=MobileSceneTextureLookup(Parameters,PPI_SceneDepth,p).r;
+ if(cd>0 && cd<=min(sd+1.0,Depth.r+2.0))edge=max(edge,id==250?1.0:0.65);
+}
+return lerp(Base.rgb,float3(1,1,1),edge);
 #else
 float2 viewPixel=GetViewportUV(Parameters)*View.ViewSizeAndInvSize.xy;
 if(any(viewPixel<5.0)||any(viewPixel>View.ViewSizeAndInvSize.xy-5.0))return Base.rgb;

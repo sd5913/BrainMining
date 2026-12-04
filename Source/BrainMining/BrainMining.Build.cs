@@ -7,6 +7,11 @@ public class BrainMining : ModuleRules
 	public BrainMining(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+        if (Target.Platform == UnrealTargetPlatform.Android)
+        {
+            AdditionalPropertiesForReceipt.Add("AndroidPlugin",
+                System.IO.Path.Combine(ModuleDirectory, "Android", "DisableMotion_UPL.xml"));
+        }
 
 		PublicDependencyModuleNames.AddRange(new string[] {
 			"CardRoom",
@@ -34,7 +39,6 @@ public class BrainMining : ModuleRules
         PrivateDependencyModuleNames.Add("Json");
         PrivateDependencyModuleNames.Add("ApplicationCore");
         RuntimeDependencies.Add("$(ProjectDir)/Content/UI/Gamepad/*.svg", StagedFileType.NonUFS);
-        RuntimeDependencies.Add("$(ProjectDir)/Content/UI/Mobile/*.svg", StagedFileType.NonUFS);
         RuntimeDependencies.Add("$(ProjectDir)/Content/Localization/Tables/*.csv", StagedFileType.UFS);
 		PrivateDependencyModuleNames.Add("AudioMixer");
 		PrivateDependencyModuleNames.Add("MediaAssets");

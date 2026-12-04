@@ -470,7 +470,8 @@ void UMiningGUIHUDWidget::NativeTick(const FGeometry& Geometry, float DeltaTime)
 	Scale(PlusContent, PlusSpring.Value);
 	PanelSpring.Step(DeltaTime, PanelSpringStiffness, PanelSpringDamping);
 	if (bMineralProgression) RefreshMineralProgression();
-    RefreshTutorial(DeltaTime);
+    if (!TouchController || !TouchController->IsUsingTouchControls())
+        RefreshTutorial(DeltaTime);
     TickCollectionPickup(Geometry,DeltaTime);
 	if (UpgradePanel && !bMineralProgression)
 	{

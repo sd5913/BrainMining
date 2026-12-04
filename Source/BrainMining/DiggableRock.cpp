@@ -3,6 +3,11 @@
 #include "MiningBackgroundTasks.h"
 #include "MiningChunkGeometry.h"
 #include "Async/Async.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/WorldSettings.h"
 #include "HAL/IConsoleManager.h"
 #include "TimerManager.h"
 #include "MiningBlastGeometry.h"
@@ -105,7 +110,7 @@ void ADiggableRock::PollRockCut()
         FogChamber->ObserveCut(Mesh, LocalCenter, LocalRadius);
     });
     ++SuccessfulCuts;
-    OnTerrainCommitted.Broadcast(FBox::BuildAABB(Work->Center, FVector(Work->Radius + 1.f)));
+    NotifyExcavation(FBox::BuildAABB(Work->Center, FVector(Work->Radius + 1.f)));
     LastTotalMilliseconds = (FPlatformTime::Seconds() - Started) * 1000;
     LastStatus = TriangleCount > 0 ? TEXT("Cut committed") : TEXT("Rock depleted");
 }
@@ -157,6 +162,59 @@ void ADiggableRock::CommitMesh(FDynamicMesh3&& Mesh)
 	const double CollisionStart = FPlatformTime::Seconds();
 	RockMesh->UpdateCollision(false);
 	LastCollisionMilliseconds = (FPlatformTime::Seconds() - CollisionStart) * 1000.0;
+}
+
+void ADiggableRock::NotifyExcavation(const FBox& Dirty)
+{
+    OnTerrainCommitted.Broadcast(Dirty);
+    UWorld* World = GetWorld();
+    if (!World || !World->IsGameWorld()) return;
+    for (auto It = World->GetPlayerControllerIterator(); It; ++It)
+    {
+        ACharacter* Player = It->IsValid() ? It->Get()->GetCharacter() : nullptr;
+        if (!Player) continue;
+        auto* Move = Player->GetCharacterMovement();
+        const auto* Capsule = Player->GetCapsuleComponent();
+        if (!Move->IsMovingOnGround() || Move->CurrentFloor.HitResult.GetActor() != this ||
+            !Dirty.ExpandBy(Capsule->GetScaledCapsuleRadius()).IsInsideOrOn(Move->CurrentFloor.HitResult.ImpactPoint)) continue;
+        // The component is still the same movement base, but its supporting
+        // triangles were replaced. Never step against the previous floor hit.
+        const FVector Center = Player->GetActorLocation();
+        Move->bForceNextFloorCheck = true;
+        Move->FindFloor(Center, Move->CurrentFloor, false);
+        if (Move->CurrentFloor.IsWalkableFloor()) { Move->SetBaseFromFloor(Move->CurrentFloor); continue; }
+        Move->SetMovementMode(MOVE_Falling);
+        const FVector Up = FVector::UpVector;
+        FCollisionQueryParams Query(SCENE_QUERY_STAT(ExcavationLanding), false, Player);
+        const auto Channel = Capsule->GetCollisionObjectType();
+        const FCollisionResponseParams Response(Capsule->GetCollisionResponseToChannels());
+        FHitResult Hit;
+        // Ordinary holes and passages with a landing remain traversable.
+        const double Bottom = FMath::Min(Center.Z - 1., double(World->GetWorldSettings()->KillZ));
+        if (World->LineTraceSingleByChannel(Hit, Center, FVector(Center.X, Center.Y, Bottom), Channel, Query, Response)) continue;
+        // A cut opened directly into the void. Find a reachable lip on the
+        // same level before gravity acts, without restoring any terrain or save.
+        const float Radius = Capsule->GetScaledCapsuleRadius();
+        const auto Shape = Capsule->GetCollisionShape();
+        const FVector Start = Center + Up * 2.;
+        bool bPlaced = false;
+        for (int32 Ring = 1; Ring <= 6 && !bPlaced; ++Ring)
+        {
+            for (int32 Side = 0; Side < 8; ++Side)
+            {
+                const FVector Point = Start + FVector::ForwardVector.RotateAngleAxis(Side * 45.f, Up) * (Radius * Ring);
+                if (World->SweepSingleByChannel(Hit, Start, Point, FQuat::Identity, Channel, Shape, Query, Response)) continue;
+                FFindFloorResult Floor;
+                Move->FindFloor(Point, Floor, false);
+                if (!Floor.IsWalkableFloor() || Floor.HitResult.bStartPenetrating) continue;
+                if (!Player->SetActorLocation(Point, true, &Hit) || Hit.bBlockingHit) continue;
+                Move->Velocity.Z = 0;
+                Move->SetMovementMode(MOVE_Walking);
+                bPlaced = true;
+                break;
+            }
+        }
+    }
 }
 
 void ADiggableRock::BakeAuthoredMesh(UDynamicMesh* Mesh)
@@ -419,7 +477,7 @@ bool ADiggableRock::MineCutter(FVector WorldCenter, float WorldRadius, const FDy
 		FogChamber->ObserveCut(Mesh, LocalCenter, LocalRadius);
 	});
 	++SuccessfulCuts;
-	OnTerrainCommitted.Broadcast(FBox::BuildAABB(WorldCenter, FVector(WorldRadius + 1.0f)));
+	NotifyExcavation(FBox::BuildAABB(WorldCenter, FVector(WorldRadius + 1.0f)));
 	LastTotalMilliseconds = (FPlatformTime::Seconds() - OperationStart) * 1000.0;
 	LastStatus = TriangleCount > 0 ? TEXT("Cut committed") : TEXT("Rock depleted");
 	UE_LOG(LogBrainMining, Display, TEXT("Mining cut %d: triangles=%d boolean=%.2fms collision=%.2fms total=%.2fms"),

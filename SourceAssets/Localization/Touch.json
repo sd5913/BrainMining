@@ -1,0 +1,287 @@
+{
+  "Touch.WenSi.Hint.Reset": {
+    "zh-Hans": "按住 [[hand]] 重置谜题",
+    "en": "Hold [[hand]] to reset the puzzle.",
+    "zh-Hant": "按住 [[hand]] 重置謎題"
+  },
+  "Touch.WenSi.Hint.Swap": {
+    "zh-Hans": "瞄准两件展品，分别点 [[hand]] 选词，再点 [[edit]] 交换。[[left]] [[right]] 可放下对应的词。",
+    "en": "Aim at each exhibit and tap [[hand]] to select its word. Tap [[edit]] to swap. Use [[left]] or [[right]] to drop a word.",
+    "zh-Hant": "瞄準兩件展品，分別點 [[hand]] 選詞，再點 [[edit]] 交換。[[left]] [[right]] 可放下對應的詞。"
+  },
+  "Touch.WenSi.Hint.Edit": {
+    "zh-Hans": "拖动红词交换；点 [[back]] 结束编辑",
+    "en": "Drag the red words to swap. Tap [[back]] to finish.",
+    "zh-Hant": "拖動紅詞交換；點 [[back]] 結束編輯"
+  },
+  "Touch.WenSi.Hint.Think": {
+    "zh-Hans": "点 [[hand]] 思考　",
+    "en": "Tap [[hand]] to think. ",
+    "zh-Hant": "點 [[hand]] 思考　"
+  },
+  "Touch.WenSi.Hint.Rearrange": {
+    "zh-Hans": "点 [[edit]] 重组；点 [[left]] 或 [[right]] 放下对应的词",
+    "en": "Tap [[edit]] to rearrange. Use [[left]] or [[right]] to drop a word.",
+    "zh-Hant": "點 [[edit]] 重組；點 [[left]] 或 [[right]] 放下對應的詞"
+  },
+  "Touch.Subtitle.FirstCollectionHint.001": {
+    "zh-Hans": "点 [[collection]] 查看藏品",
+    "en": "Tap [[collection]] to view your collection.",
+    "zh-Hant": "點 [[collection]] 查看藏品"
+  },
+  "Touch.Subtitle.CardsVictory.001": {
+    "zh-Hans": "获得钻机！点 [[drill]] 切换，再按住右下角的 [[drill]] 钻进",
+    "en": "Drill acquired! Tap [[drill]] to equip it, then hold [[drill]] in the lower right to drill.",
+    "zh-Hant": "獲得鑽機！點 [[drill]] 切換，再按住右下角的 [[drill]] 鑽進"
+  },
+  "Touch.Subtitle.Museum2.003": {
+    "zh-Hans": "如果卡住了，可以同时按住屏幕四角 3 秒，跳过这道谜题",
+    "en": "Stuck? Hold all four corners of the screen at once for 3 seconds to skip this puzzle.",
+    "zh-Hant": "如果卡住了，可以同時按住螢幕四角 3 秒，跳過這道謎題"
+  },
+  "Touch.UI.World.HoldSpaceToFly": {
+    "zh-Hans": "按住 [[jet]] 起飞",
+    "en": "Hold [[jet]] to fly.",
+    "zh-Hant": "按住 [[jet]] 起飛"
+  },
+  "Touch.UI.Collection.Shortcut": {
+    "zh-Hans": "点 [[collection]] 查看藏品",
+    "en": "Tap [[collection]] to view your collection.",
+    "zh-Hant": "點 [[collection]] 查看藏品"
+  },
+  "Touch.UI.Area.MiningInstructions": {
+    "zh-Hans": "循着碎晶挖出矿石，瞄准后点 [[hand]] 收取。点 [[hud_upgrade]] 升级矿镐。",
+    "en": "Follow the crystals and dig out the ore. Aim and tap [[hand]] to collect it. Tap [[hud_upgrade]] to upgrade your pickaxe.",
+    "zh-Hant": "循著碎晶挖出礦石，瞄準後點 [[hand]] 收取。點 [[hud_upgrade]] 升級礦鎬。"
+  },
+  "Touch.UI.Treasure.CollectMineral": {
+    "zh-Hans": "点 [[hand]] 收入背包",
+    "en": "Tap [[hand]] to collect.",
+    "zh-Hant": "點 [[hand]] 收入背包"
+  },
+  "Touch.UI.Treasure.Collect": {
+    "zh-Hans": "点 [[hand]] 领取宝物",
+    "en": "Tap [[hand]] to claim the treasure.",
+    "zh-Hant": "點 [[hand]] 領取寶物"
+  },
+  "Touch.UI.Treasure.MineralProgress": {
+    "zh-Hans": "矿石已收取 · {0} / {1} · 点 [[hud_upgrade]] 升级矿镐",
+    "en": "Ore collected · {0} / {1} · Tap [[hud_upgrade]] to upgrade your pickaxe.",
+    "zh-Hant": "礦石已收取 · {0} / {1} · 點 [[hud_upgrade]] 升級礦鎬"
+  },
+  "Touch.UI.Treasure.SharedProgress": {
+    "zh-Hans": "按住 [[pick]] 挖掘，瞄准后点 [[hand]] 领取 · {0} / {1}。各展区共用金币。",
+    "en": "Hold [[pick]] to dig. Aim and tap [[hand]] to collect · {0} / {1}. Coins are shared across exhibits.",
+    "zh-Hant": "按住 [[pick]] 挖掘，瞄準後點 [[hand]] 領取 · {0} / {1}。各展區共用金幣。"
+  },
+  "Touch.UI.Treasure.DemoProgress": {
+    "zh-Hans": "按住 [[pick]] 挖掘，瞄准后点 [[hand]] 领取 · {0} / {1}",
+    "en": "Hold [[pick]] to dig. Aim and tap [[hand]] to collect · {0} / {1}.",
+    "zh-Hant": "按住 [[pick]] 挖掘，瞄準後點 [[hand]] 領取 · {0} / {1}"
+  },
+  "Touch.UI.Collection.SearchHint": {
+    "zh-Hans": "沿水管或矿道寻找藏品，挖开土层后瞄准，点 [[hand]] 收集。点 [[collection]] 查看。",
+    "en": "Follow pipes or mine tunnels to find collectibles. Dig them out, aim and tap [[hand]] to collect. Tap [[collection]] to view them.",
+    "zh-Hant": "沿水管或礦道尋找藏品，挖開土層後瞄準，點 [[hand]] 收集。點 [[collection]] 查看。"
+  },
+  "Touch.UI.Collection.FirstHint": {
+    "zh-Hans": "瞄准左侧露出的试管架，点 [[hand]] 收集",
+    "en": "Aim at the exposed test tube rack on the left and tap [[hand]] to collect it.",
+    "zh-Hant": "瞄準左側露出的試管架，點 [[hand]] 收集"
+  },
+  "Touch.UI.Collection.Released": {
+    "zh-Hans": "{0} 已掉落，瞄准后点 [[hand]] 收集",
+    "en": "{0} dropped. Aim and tap [[hand]] to collect it.",
+    "zh-Hant": "{0} 已掉落，瞄準後點 [[hand]] 收集"
+  },
+  "Touch.UI.Map.Back": {
+    "zh-Hans": "已暂停 · 点 [[back]] 关闭地图",
+    "en": "Paused · Tap [[back]] to close the map.",
+    "zh-Hant": "已暫停 · 點 [[back]] 關閉地圖"
+  },
+  "Touch.UI.Ending.Back": {
+    "zh-Hans": "向下推摇杆可以加速后退",
+    "en": "Pull the stick down to move back faster",
+    "zh-Hant": "向下推搖桿可以加速後退"
+  },
+  "Touch.UI.Ending.Forward": {
+    "zh-Hans": "向上推摇杆可以加速前进",
+    "en": "Push the stick up to move forward faster",
+    "zh-Hant": "向上推搖桿可以加速前進"
+  },
+  "Touch.UI.Ending.Prompt": {
+    "zh-Hans": "点 [[pause]] 可查看藏品或退出游戏",
+    "en": "Tap [[pause]] to view your collection or quit.",
+    "zh-Hant": "點 [[pause]] 可查看藏品或退出遊戲"
+  },
+  "Touch.UI.Ending.PulseTouch": {
+    "zh-Hans": "点 [[jet]] 传导",
+    "en": "Tap [[jet]] to transmit.",
+    "zh-Hant": "點 [[jet]] 傳導"
+  },
+  "Touch.Office.Hint.Leave": {
+    "zh-Hans": "点 [[back]] 离开电脑",
+    "en": "Tap [[back]] to leave the computer.",
+    "zh-Hant": "點 [[back]] 離開電腦"
+  },
+  "Touch.Office.Hint.BombExit": {
+    "zh-Hans": "点 [[bomb]] 装备炸弹，炸开出口",
+    "en": "Tap [[bomb]] to equip a bomb and blast the exit open.",
+    "zh-Hant": "點 [[bomb]] 裝備炸彈，炸開出口"
+  },
+  "Touch.Office.Hint.BombAbility": {
+    "zh-Hans": "点 [[hand]] 获取炸弹能力",
+    "en": "Tap [[hand]] to acquire the bomb ability.",
+    "zh-Hant": "點 [[hand]] 獲取炸彈能力"
+  },
+  "Touch.Office.Hint.ComputerKey": {
+    "zh-Hans": "点 [[hand]] 使用电脑",
+    "en": "Tap [[hand]] to use the computer.",
+    "zh-Hant": "點 [[hand]] 使用電腦"
+  },
+  "Touch.Office.Hint.PrintedKey": {
+    "zh-Hans": "点 [[hand]] 处理文件 · {0} 张",
+    "en": "Tap [[hand]] to process documents · {0} sheets.",
+    "zh-Hant": "點 [[hand]] 處理文件 · {0} 張"
+  },
+  "UI.Touch.GiantSeat": {
+    "zh-Hans": "沿纸箱、书本和尺子上桌，或按住 [[jet]] 飞上去。在光圈处点 [[hand]] 入座。",
+    "en": "Climb the boxes, books and ruler, or hold [[jet]] to fly up. Tap [[hand]] in the light to sit.",
+    "zh-Hant": "沿紙箱、書本和尺子上桌，或按住 [[jet]] 飛上去。在光圈處點 [[hand]] 入座。"
+  },
+  "UI.Touch.GiantWall": {
+    "zh-Hans": "洞里透着暖光……按住 [[pick]] 挖开洞口周围的墙",
+    "en": "Warm light spills out of the hole… Hold [[pick]] to dig around it.",
+    "zh-Hant": "洞裡透著暖光……按住 [[pick]] 挖開洞口周圍的牆"
+  },
+  "UI.Touch.Controls": {
+    "zh-Hans": "用摇杆移动，滑动右半屏观察。按住 [[pick]] 挖掘，按住 [[jet]] 起飞。",
+    "en": "Move with the stick and swipe the right side to look. Hold [[pick]] to dig and [[jet]] to fly.",
+    "zh-Hant": "用搖桿移動，滑動右半螢幕觀察。按住 [[pick]] 挖掘，按住 [[jet]] 起飛。"
+  },
+  "UI.Touch.GMClose": {
+    "zh-Hans": "点下方「继续当前试玩」关闭",
+    "en": "Tap Resume at the bottom to close",
+    "zh-Hant": "點下方「繼續當前試玩」關閉"
+  },
+  "UI.Touch.DrillGranted": {
+    "zh-Hans": "钻机已解锁，点 [[drill]] 切换",
+    "en": "Drill unlocked. Tap [[drill]] to equip it.",
+    "zh-Hant": "鑽機已解鎖，點 [[drill]] 切換"
+  },
+  "UI.Touch.PlanetRise": {
+    "zh-Hans": "抬头看看。按住 [[jet]]，从高处看看这颗星球。",
+    "en": "Look up. Hold [[jet]] to see the planet from above.",
+    "zh-Hant": "抬頭看看。按住 [[jet]]，從高處看看這顆星球。"
+  },
+  "UI.Touch.HeavenPath": {
+    "zh-Hans": "沿外露水管挖穿土层，前往半球大厅中央",
+    "en": "Follow the exposed pipes through the soil to the center of the dome.",
+    "zh-Hant": "沿外露水管挖穿土層，前往半球大廳中央"
+  },
+  "UI.Touch.ExpandedPath": {
+    "zh-Hans": "沿右侧通道寻找新藏品与红幕布舞台",
+    "en": "Take the right passage to find more collectibles and the red-curtain stage.",
+    "zh-Hant": "沿右側通道尋找新藏品與紅幕布舞台"
+  },
+  "UI.Touch.NestPath": {
+    "zh-Hans": "按住 [[jet]] 飞向高处的鸟巢",
+    "en": "Hold [[jet]] to reach the nest above.",
+    "zh-Hant": "按住 [[jet]] 飛向高處的鳥巢"
+  },
+  "UI.Touch.JourneyEnd": {
+    "zh-Hans": "演示完成",
+    "en": "Journey complete",
+    "zh-Hant": "演示完成"
+  },
+  "UI.Touch.ChooseArea": {
+    "zh-Hans": "点选一个展区，或关闭目录走近展台。",
+    "en": "Choose an exhibit or close the directory to explore.",
+    "zh-Hant": "點選一個展區，或關閉目錄走近展台。"
+  },
+  "UI.Touch.OtherExhibits": {
+    "zh-Hans": "返回大厅可选择其他展区。",
+    "en": "Return to the lobby to choose another exhibit.",
+    "zh-Hant": "返回大廳可選擇其他展區。"
+  },
+  "UI.Touch.Separate": {
+    "zh-Hans": "各展区进度独立",
+    "en": "Each exhibit tracks its own progress.",
+    "zh-Hant": "各展區進度獨立"
+  },
+  "UI.Touch.Complete": {
+    "zh-Hans": "本展区已完成！",
+    "en": "Exhibit complete!",
+    "zh-Hant": "本展區已完成！"
+  },
+  "UI.Touch.MapProgress": {
+    "zh-Hans": "本地图内进度保留",
+    "en": "Progress is retained within this map.",
+    "zh-Hant": "本地圖內進度保留"
+  },
+  "UI.Touch.ResetAtEntrance": {
+    "zh-Hans": "请先走回文思入口，再重置谜题。",
+    "en": "Return to the entrance before resetting the puzzle.",
+    "zh-Hant": "請先走回文思入口，再重設謎題。"
+  },
+  "UI.Touch.EnterExhibit": {
+    "zh-Hans": "进入展区 · {0}",
+    "en": "Enter exhibit · {0}",
+    "zh-Hant": "進入展區 · {0}"
+  },
+  "UI.Touch.ExhibitRoute": {
+    "zh-Hans": "用摇杆走近编号展台",
+    "en": "Use the joystick to approach a numbered exhibit.",
+    "zh-Hant": "用搖桿走近編號展台"
+  },
+  "UI.Touch.Directory": {
+    "zh-Hans": "四个分支 · 十一个展区，每次进入可重新体验。",
+    "en": "Four branches and eleven exhibits. Enter an exhibit to play it again.",
+    "zh-Hant": "四個分支 · 十一個展區，每次進入可重新體驗。"
+  },
+  "UI.Touch.CloseDirectory": {
+    "zh-Hans": "关闭目录，自由参观大厅",
+    "en": "Close the directory to explore the lobby.",
+    "zh-Hant": "關閉目錄，自由參觀大廳"
+  },
+  "UI.Touch.CardReward": {
+    "zh-Hans": "已领取卡牌演示奖励。",
+    "en": "Card exhibit reward collected.",
+    "zh-Hant": "已領取卡牌演示獎勵。"
+  },
+  "Touch.UI.Collection.PickupHint": {
+    "zh-Hans": "已收集 · {0}　点 [[collection]] 查看",
+    "en": "Collected · {0}. Tap [[collection]] to view.",
+    "zh-Hant": "已收集 · {0}　點 [[collection]] 查看"
+  },
+  "UI.Touch.BrowseCollection": {
+    "zh-Hans": "左右拖动藏品列表",
+    "en": "Swipe the collection list left or right.",
+    "zh-Hant": "左右拖動藏品列表"
+  },
+  "UI.Touch.ResetView": {
+    "zh-Hans": "恢复展示角度",
+    "en": "Reset viewing angle",
+    "zh-Hant": "恢復展示角度"
+  },
+  "Touch.UI.Upgrade.AudioCredits": {
+    "zh-Hans": "音乐：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n来源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n编辑：48 kHz 转换、循环交叉淡化和音量调整。\n音效：Kenney / rubberduck — CC0；项目合成工具音效\n在暂停菜单点 [[sound]] 调整音量，关闭后自动保存。",
+    "en": "Music: Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\nSource: incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\nEdited: 48 kHz conversion, loop crossfade and volume adjustment.\nSound effects: Kenney / rubberduck — CC0; project-synthesized tool sounds\nTap [[sound]] in the pause menu to adjust the volume. Changes are saved on close.",
+    "zh-Hant": "音樂：Dreamy Flashback — Kevin MacLeod (incompetech.com)\nCC BY 4.0 — creativecommons.org/licenses/by/4.0/\n來源：incompetech.com/music/royalty-free/index.html?isrc=USUAN1100532\n編輯：48 kHz 轉換、循環交叉淡化和音量調整。\n音效：Kenney / rubberduck — CC0；專案合成工具音效\n在暫停選單點 [[sound]] 調整音量，關閉後自動儲存。"
+  },
+  "Touch.UI.Tutorial.GuideHint": {
+    "zh-Hans": "没思路时，点 [[guide_flag]] 查看当前目标。",
+    "en": "Need a hint? Tap [[guide_flag]] to view your current objectives.",
+    "zh-Hant": "沒思路時，點 [[guide_flag]] 查看當前目標。"
+  },
+  "UI.Touch.FlightSignHold": {
+    "zh-Hans": "按住",
+    "en": "Hold",
+    "zh-Hant": "按住"
+  },
+  "UI.Touch.FlightSignFly": {
+    "zh-Hans": "起飞",
+    "en": "to fly",
+    "zh-Hant": "起飛"
+  }
+}

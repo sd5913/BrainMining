@@ -2,6 +2,8 @@
 #include "BrainMiningCharacter.h"
 #include "MiningCharacterMovementComponent.h"
 #include "AIController.h"
+#include "DiggableRock.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/BoxComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/Engine.h"
@@ -120,5 +122,37 @@ bool FMiningJetpackMovementTest::RunTest(const FString& Parameters)
 	Controller->UnPossess();
 	TestFalse(TEXT("Losing possession clears input"), Movement->bFlightInputHeld);
 	return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMiningExcavationFootingTest, "BrainMining.Terrain.ExcavationFooting",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FMiningExcavationFootingTest::RunTest(const FString&)
+{
+    UWorld* World = UWorld::CreateWorld(EWorldType::Game, false);
+    GEngine->CreateNewWorldContext(EWorldType::Game).SetCurrentWorld(World);
+    ON_SCOPE_EXIT { GEngine->DestroyWorldContext(World); World->DestroyWorld(false); };
+    World->InitializeActorsForPlay(FURL());
+    auto* Rock = World->SpawnActor<ADiggableRock>();
+    Rock->RockSize = FVector(1000,1000,60);
+    Rock->ResetRock();
+    auto* Player = World->SpawnActor<APlayerController>();
+    auto* Pawn = World->SpawnActor<ACharacter>(FVector(0,0,145), FRotator::ZeroRotator);
+    Player->Possess(Pawn);
+    auto* Move = Pawn->GetCharacterMovement();
+    Move->bRunPhysicsWithNoController = true;
+    const auto Settle = [&]() {
+        for (int32 Frame = 0; Frame < 90; ++Frame) Move->TickComponent(1.f/60.f, LEVELTICK_All, nullptr);
+    };
+    FHitResult Surface;
+    if (!TestTrue(TEXT("Diggable layer has an initial blocking surface"), World->LineTraceSingleByChannel(Surface,
+        FVector(0,0,250), FVector(0,0,-250), ECC_Pawn, FCollisionQueryParams(NAME_None, false, Pawn)))) return false;
+    Pawn->SetActorLocation(Surface.ImpactPoint + FVector::UpVector * (Pawn->GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.));
+    Move->SetMovementMode(MOVE_Walking);
+    Move->FindFloor(Pawn->GetActorLocation(), Move->CurrentFloor, false);
+    if (!TestTrue(TEXT("Player stands on the diggable floor"), Move->CurrentFloor.HitResult.GetActor() == Rock)) return false;
+    TestTrue(TEXT("Cut through the full thickness beneath the character"), Rock->MineSphere(FVector::ZeroVector, 105.f));
+    Settle();
+    TestTrue(TEXT("Character remains on a supported rim of the excavation"), Move->IsMovingOnGround() && Move->CurrentFloor.HitResult.GetActor() == Rock);
+    TestTrue(TEXT("The player leaves the hole without reloading the terrain"), Pawn->GetActorLocation().Size2D() > 60 && Rock->SuccessfulCuts == 1);
+    return true;
 }
 #endif

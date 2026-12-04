@@ -92,6 +92,17 @@ public:
    for(TActorIterator<AWenSiMirrorPuzzle> It(World);It;++It)if(It->bAreaManaged)Puzzle=*It;
    if(!Test->TestTrue(TEXT("Campaign puzzle is active"),Puzzle.IsValid() && Puzzle->bAreaActive))return true;
    if(!Test->TestNotNull(TEXT("Mouse gallery is built"),Puzzle->MousePortal.Get()))return true;
+   if (bMobileInput)
+   {
+    auto* Mobile = CastChecked<ABrainMiningPlayerController>(PC);
+    Puzzle->ResetPuzzle();
+    Puzzle->Thoughts[0] = Puzzle->Find(2);
+    Puzzle->Thoughts[1] = Puzzle->Find(3);
+    Puzzle->ToggleEdit();
+    Mobile->HandleMobileEdit();
+    Test->TestTrue(TEXT("Touch swap starts after museum reset, including from the word editor"), Puzzle->IsSwapping());
+    Puzzle->ResetPuzzle();
+   }
    Pawn->SetActorLocation(Puzzle->RoomPoint(FVector(1650,40,89)));
    if(!Test->TestTrue(TEXT("Shrink using the museum player transformation"),Puzzle->SetPlayerWord(EWenSiMirrorWord::Small)))return true;
    Pawn->GetCharacterMovement()->SetMovementMode(MOVE_Flying);

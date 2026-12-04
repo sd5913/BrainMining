@@ -1,4 +1,6 @@
 #include "MiningGiantRoomEntrance.h"
+#include "MiningTouchPrompts.h"
+#include "MiningLocalizationSubsystem.h"
 #include "MiningEncounterPlayer.h"
 #include "MiningComponent.h"
 #include "MiningCharacterMovementComponent.h"
@@ -63,7 +65,7 @@ void AMiningGiantRoomEntrance::Tick(float DeltaSeconds)
     PC->EncounterPolicy->SetMiningAllowed((NearWall || InRoom) && !Seated);
     PC->EchoInteraction->SetExplorationActive(!NearWall && !InRoom);
     PC->CardInteraction->SetRoomActive(NearWall || InRoom || Seated);
-    PC->CardInteraction->ExplorationHint=InRoom?TEXT("沿左侧的纸箱、书本和尺子上桌，或按住空格飞行；在光圈处按 E 入座"):TEXT("洞里透着暖光……按住左键挖开洞口周围的墙");
+    PC->CardInteraction->ExplorationHint=MiningText::UsesTouchPrompts()?MiningText::Get(InRoom?TEXT("UI.Touch.GiantSeat"):TEXT("UI.Touch.GiantWall")).ToString():InRoom?TEXT("沿左侧的纸箱、书本和尺子上桌，或按住空格飞行；在光圈处按 E 入座"):TEXT("洞里透着暖光……按住左键挖开洞口周围的墙");
     if(InRoom && PC->EchoInteraction->Stage)PC->EchoInteraction->Stage->Complete();
 }
 void AMiningGiantRoomEntrance::EndPlay(const EEndPlayReason::Type Reason)

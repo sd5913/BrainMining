@@ -801,7 +801,7 @@ void AGeneratedMiningRock::CommitChunks(TArray<int32>& Affected,TArray<FDynamicM
 	const double NotificationStart = FPlatformTime::Seconds();
 	{
 		TRACE_CPUPROFILER_EVENT_SCOPE(Mining_TerrainListeners);
-		OnTerrainCommitted.Broadcast(Dirty);
+		NotifyExcavation(Dirty);
 	}
 	LastTerrainNotificationMilliseconds = (FPlatformTime::Seconds() - NotificationStart) * 1000;
 	if (GetWorld()->IsGameWorld())
@@ -994,5 +994,5 @@ void AGeneratedMiningRock::PollBackgroundWork()
 	SimplifiedTriangles += Result->Removed;
 	++CompletedSimplifications;
 	UpdateChunkStats();
-	OnTerrainCommitted.Broadcast(Chunk.Bounds.TransformBy(GetActorTransform()));
+	NotifyExcavation(Chunk.Bounds.TransformBy(GetActorTransform()));
 }

@@ -1,4 +1,6 @@
 #include "MiningCellUniverse.h"
+#include "MiningTouchPrompts.h"
+#include "MiningLocalizationSubsystem.h"
 #include "BrainMiningFonts.h"
 #include "BrainMiningCharacter.h"
 #include "MiningCharacterMovementComponent.h"
@@ -63,7 +65,7 @@ public:
         {
             Box(36,781,1528,86,Dark);
             Text(D->Hint(),58,795,18,Cream);
-            Text(TEXT("WASD 移动   鼠标 观察   按住左键 挖掘   按住空格 上升 / 松开 下落   R 从头再来"),58,835,13,Muted);
+            Text(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Touch.Controls")).ToString():TEXT("WASD 移动   鼠标 观察   按住左键 挖掘   按住空格 上升 / 松开 下落   R 从头再来"),58,835,13,Muted);
         }
         const FString Sub=D->Subtitle();
         if(!Sub.IsEmpty())
@@ -619,6 +621,7 @@ FVector AMiningCellUniverse::GetGateApproach(int32 Index) const
 FString AMiningCellUniverse::StageName() const { return BuiltStages.IsValidIndex(CurrentStage)?BuiltStages[CurrentStage].Name:FString(CellUniverse::Names[FMath::Clamp(CurrentStage,0,StageCount-1)]); }
 FString AMiningCellUniverse::Hint() const
 {
+    if(bComplete && MiningText::UsesTouchPrompts()) return MiningText::Get(TEXT("UI.Touch.JourneyEnd")).ToString();
     if(bComplete) return TEXT("演示完成 · R 可重玩，最后的出口留给实拍转场。");
     static const TCHAR* Hints[]={
         TEXT("在细胞里停留一会儿。出口是前方那一小块发亮的薄膜。"),
@@ -632,6 +635,7 @@ FString AMiningCellUniverse::Hint() const
         TEXT("宇宙的尽头，为什么像一层细胞膜？挖开它。"),
         TEXT("红细胞又变得巨大了。左侧那颗细胞，装着刚才的星空。"),
         TEXT("声音越来越近。挖通最后的堵塞，让这个念头出去。")};
+    if(MiningText::UsesTouchPrompts() && CurrentStage == 5)return MiningText::Get(TEXT("UI.Touch.PlanetRise")).ToString();
     return Hints[FMath::Clamp(CurrentStage,0,StageCount-1)];
 }
 FString AMiningCellUniverse::Subtitle() const

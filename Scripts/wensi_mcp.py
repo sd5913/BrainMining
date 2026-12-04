@@ -1,23 +1,25 @@
 """Use the project's configured local Unreal MCP endpoint when app tools are unavailable."""
 import json
+import os
 import sys
 import urllib.request
 from pathlib import Path
 
 
 def rpc(method, params):
+    endpoint = os.environ.get('BRAINMINING_MCP_URL', 'http://127.0.0.1:8001/mcp')
     headers={'Content-Type':'application/json','Accept':'application/json, text/event-stream'}
-    init=urllib.request.Request('http://127.0.0.1:8000/mcp',
+    init=urllib.request.Request(endpoint,
         data=json.dumps({'jsonrpc':'2.0','id':0,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'WenSiProjectTools','version':'1.0'}}}).encode(),headers=headers)
     with urllib.request.urlopen(init,timeout=30) as response:
         session=response.headers.get('Mcp-Session-Id')
         response.read()
     if session:
         headers['Mcp-Session-Id']=session
-    notification=urllib.request.Request('http://127.0.0.1:8000/mcp',data=json.dumps({'jsonrpc':'2.0','method':'notifications/initialized'}).encode(),headers=headers)
+    notification=urllib.request.Request(endpoint,data=json.dumps({'jsonrpc':'2.0','method':'notifications/initialized'}).encode(),headers=headers)
     with urllib.request.urlopen(notification,timeout=30) as response:
         response.read()
-    request = urllib.request.Request('http://127.0.0.1:8000/mcp',
+    request = urllib.request.Request(endpoint,
         data=json.dumps({'jsonrpc':'2.0','id':1,'method':method,'params':params}).encode(),
         headers=headers)
     with urllib.request.urlopen(request, timeout=180) as response:

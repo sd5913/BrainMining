@@ -1,4 +1,6 @@
 #include "SMiningCollectionView.h"
+#include "MiningTouchPrompts.h"
+#include "MiningLocalizationSubsystem.h"
 #include "BrainMiningFonts.h"
 #include "MiningCollection.h"
 #include "MiningInteractionHUDWidget.h"
@@ -34,19 +36,19 @@ int32 SMiningCollectionView::OnPaint(const FPaintArgs&,const FGeometry& G,const 
     {
         Box(40,35,395,104,Ink); Box(40,35,4,104,Gold);
         Text(HeavenRoom?TEXT("天堂马桶  /  穹顶秘室"):TEXT("地下奇物  /  收集试验场"),63,52,23,Cream,true); Text(HeavenRoom?TEXT("HEAVEN    /    FOLLOW THE PIPE"):F->bDeepField?FString(TEXT("DEEP COLLECTION     ·     "))+F->DisplayVersion:TEXT("COLLECTION FIELD     ·     V0.1"),64,91,12,Gold);
-        Box(1280,36,280,83,Ink); Text(FString::Printf(TEXT("图鉴  %02d / %02d"),F->UniqueCount(),Total),1304,50,23,Cream); Text(TEXT("[ Tab ]  查看我的收藏"),1304,86,13,Mint);
+        Box(1280,36,280,83,Ink); Text(FString::Printf(TEXT("图鉴  %02d / %02d"),F->UniqueCount(),Total),1304,50,23,Cream); Text(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Collection.Shortcut")).ToString():TEXT("[ Tab ]  查看我的收藏"),1304,86,13,Mint);
         Box(50,762,940,88,Ink);
-        Text(TEXT("左键 挖掘    E 收集    Tab 图鉴    按住空格 上升 / 松开 下落"),70,775,18,Cream);
-        Text(HeavenRoom?TEXT("WASD 移动    沿外露水管挖穿土层，前往半球大厅中央"):F->bExpandedCollection?TEXT("WASD 移动    R 重置    右侧通道：新藏品与红幕布舞台"):TEXT("WASD 移动    R 新一轮（清空收集）    高处鸟巢可用飞行接近"),70,814,14,Muted);
+        Text(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Touch.Controls")).ToString():TEXT("左键 挖掘    E 收集    Tab 图鉴    按住空格 上升 / 松开 下落"),70,775,18,Cream);
+        Text(MiningText::UsesTouchPrompts()?MiningText::Get(HeavenRoom ? TEXT("UI.Touch.HeavenPath") : F->bExpandedCollection ? TEXT("UI.Touch.ExpandedPath") : TEXT("UI.Touch.NestPath")).ToString():HeavenRoom?TEXT("WASD 移动    沿外露水管挖穿土层，前往半球大厅中央"):F->bExpandedCollection?TEXT("WASD 移动    R 重置    右侧通道：新藏品与红幕布舞台"):TEXT("WASD 移动    R 新一轮（清空收集）    高处鸟巢可用飞行接近"),70,814,14,Muted);
         const bool SharedHUD = UMiningInteractionHUDWidget::IsActiveFor(F->GetWorld()->GetFirstPlayerController());
         if (!SharedHUD) Box(798,448,4,4,F->Target?Gold:Cream);
         if(F->Target && !SharedHUD)
         {
-            Box(570,568,460,58,Ink); Text(TEXT("[ E ]  收集  ")+AMiningCollectible::ItemName(F->Target->ItemId),600,580,23,Gold);
+            Box(570,568,460,58,Ink); Text((MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Treasure.Collect")).ToString():FString(TEXT("[ E ]  收集  ")))+AMiningCollectible::ItemName(F->Target->ItemId),600,580,23,Gold);
         }
         if(F->ToastRemaining>0) { Box(320,665,960,61,Panel); Text(F->Toast.ToString(),343,681,18,Cream); }
         if(!HeavenRoom && Total>0 && F->UniqueCount()==Total) { Text(TEXT("本区奇物已集齐 · 打开图鉴，看看它们的另一面"),470,169,22,Gold); }
-        if(HeavenRoom && F->UniqueCount()==1) { Text(TEXT("已找到")+AMiningCollectible::ItemName(0)+TEXT(" · Tab 打开图鉴检视"),525,169,22,Gold); }
+        if(HeavenRoom && F->UniqueCount()==1) { Text(TEXT("已找到")+AMiningCollectible::ItemName(0)+(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Collection.Shortcut")).ToString():FString(TEXT(" · Tab 打开图鉴检视"))),525,169,22,Gold); }
         return L;
     }
     FSlateDrawElement::MakeBox(Out,++L,G.ToPaintGeometry(),Brush,ESlateDrawEffect::None,FLinearColor::Black);
@@ -59,7 +61,7 @@ int32 SMiningCollectionView::OnPaint(const FPaintArgs&,const FGeometry& G,const 
     }
     Text(TEXT("奇物收藏"),60,37,24,Cream,true);
     Text(FString::Printf(TEXT("%02d / %02d"),F->UniqueCount(),Total),230,48,12,Muted);
-    Box(1408,35,132,44,Panel); Text(FString::Printf(TEXT("返回  %s"),*F->CatalogueKey.GetDisplayName().ToString()),1426,47,14,Cream);
+    Box(1408,35,132,44,Panel); Text((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Pad.Back")).ToString() : FString::Printf(TEXT("返回  %s"),*F->CatalogueKey.GetDisplayName().ToString())),1426,47,14,Cream);
     Box(1178,140,1,585,FLinearColor(.12f,.17f,.16f));
     if(Owned || AMiningCollectible::IsMineralReward(F->SelectedId))
     {
@@ -108,8 +110,8 @@ int32 SMiningCollectionView::OnPaint(const FPaintArgs&,const FGeometry& G,const 
     Box(60,877,1480,3,Panel);
     const float Thumb=1480*FMath::Min(1.f,1480.f/FMath::Max(1.f,Total*267.f-25));
     Box(60+(MaxScroll>0?ListScroll/MaxScroll*(1480-Thumb):0),876,Thumb,5,Muted);
-    Text(TEXT("拖动藏品列表或使用滚轮浏览"),60,755,12,Muted);
-    Box(1220,661,252,44,Panel); Text(TEXT("F   恢复展示角度"),1240,672,15,Muted);
+    Text((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.BrowseCollection")).ToString() : TEXT("拖动藏品列表或使用滚轮浏览")),60,755,12,Muted);
+    Box(1220,661,252,44,Panel); Text((MiningText::UsesTouchPrompts() ? MiningText::Get(TEXT("UI.Touch.ResetView")).ToString() : TEXT("F   恢复展示角度")),1240,672,15,Muted);
     return L;
 }
 FReply SMiningCollectionView::OnMouseButtonDown(const FGeometry& G,const FPointerEvent& E)

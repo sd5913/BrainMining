@@ -1,4 +1,5 @@
 #include "MiningSaveSubsystem.h"
+#include "BrainMiningPlayerController.h"
 #include "MiningLocalizationSubsystem.h"
 #include "MiningAchievementSubsystem.h"
 #include "Showcase/MiningExhibitHall.h"
@@ -27,6 +28,7 @@
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 #include "Misc/CommandLine.h"
+#include "Misc/CoreDelegates.h"
 #include "Misc/Parse.h"
 #include "CardRoomStage.h"
 #include "EchoPassageStage.h"
@@ -157,7 +159,38 @@ void UMiningSaveSubsystem::EndSession()
     FinishPendingWrite();FrozenCheckpoint=nullptr;PendingRoomRestore=nullptr;bSessionStarted=false;bLoadedProgress=false;RunCollectedItems.Reset();RestoredMinerals.Reset();CompletionNotices.Reset();
     MeshTask=TFuture<FMiningSavedMesh>();MeshCache.Reset();TutorialSoil.Reset();
 }
-void UMiningSaveSubsystem::Deinitialize(){FinishPendingWrite();Super::Deinitialize();}
+void UMiningSaveSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+    Super::Initialize(Collection);
+#if PLATFORM_ANDROID
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.AddUObject(this, &UMiningSaveSubsystem::SaveBeforeBackground);
+#endif
+}
+
+void UMiningSaveSubsystem::SaveBeforeBackground()
+{
+    FinishPendingWrite();
+    UWorld* World = GetWorld();
+    if (!World || SessionWorld.Get() != World || !bSessionStarted || bRestoring || PendingRoomRestore ||
+        !World->GetMapName().EndsWith(TEXT("Lvl_MainGame")) || AMiningOpening::IsOpening(World)) return;
+    auto* Player = World->GetFirstPlayerController();
+    auto* Character = Player ? Player->GetCharacter() : nullptr;
+    if (!Character) return;
+    if (CheckpointMode() == 0 && (Player->IsMoveInputIgnored() || Player->bShowMouseCursor ||
+        !Character->GetCharacterMovement()->IsMovingOnGround())) return;
+    // Android may suspend the process as soon as this callback returns. Only use
+    // committed terrain, and flush its snapshot before yielding to the OS.
+    if (PrepareMeshCache() && SaveProgressInternal(true)) FinishPendingWrite();
+}
+
+void UMiningSaveSubsystem::Deinitialize()
+{
+#if PLATFORM_ANDROID
+    FCoreDelegates::ApplicationWillEnterBackgroundDelegate.RemoveAll(this);
+#endif
+    FinishPendingWrite();
+    Super::Deinitialize();
+}
 void UMiningSaveSubsystem::MarkCampaignComplete()
 {
     FinishPendingWrite();
@@ -211,7 +244,7 @@ bool UMiningSaveSubsystem::SaveProgressInternal(bool bAsync)
     auto* Hall=AMiningExhibitHall::Find(World);
     auto* PC=World?World->GetFirstPlayerController():nullptr;
     auto* Character=PC?Cast<ACharacter>(PC->GetPawn()):nullptr;
-    if(!bSessionStarted || bRestoring || !World || !World->GetMapName().EndsWith(TEXT("Lvl_MainGame")) ||
+    if(!bSessionStarted || bRestoring || PendingRoomRestore || !World || SessionWorld.Get()!=World || !World->GetMapName().EndsWith(TEXT("Lvl_MainGame")) ||
        !Hall || !Hall->bReady || !Hall->Areas.IsValidIndex(Hall->ActiveArea) || !Character ||
        AMiningOpening::IsOpening(World))return false;
     if(FrozenCheckpoint && FrozenCheckpoint->Checkpoint==CheckpointMode() && FrozenCheckpoint->Area==Hall->ActiveArea)
@@ -348,10 +381,10 @@ bool UMiningSaveSubsystem::LoadProgress()
         else if(Data->Area==JourneyArea && Data->Drill)
         {
             Data->CardState=2;Data->Checkpoint=4;Data->Drill=false;
-            for(TActorIterator<ACardRoomStage> It(GetWorld());It;++It)
+            if(TActorIterator<ACardRoomStage> It(GetWorld()); It)
             {
                 Data->PlayerTransform=FTransform(It->GetActorRotation(),It->GetActorTransform().TransformPosition(FVector(-75,0,51)));
-                Data->ViewRotation=It->GetActorRotation();break;
+                Data->ViewRotation=It->GetActorRotation();
             }
         }
         if(Data->CompletedAreas.Contains(OfficeArea))Data->OfficeState=3;
@@ -478,7 +511,12 @@ void UMiningSaveSubsystem::Tick(float Dt)
     UpdateTutorial();
     if(auto* Progression=Character->FindComponentByClass<UMiningProgressionComponent>();Progression && Progression->CanUpgradePickaxe() && UpgradeHintLevel!=Progression->GetLevel(0))
         if(auto* Subtitles=USubtitleSubsystem::Get(this);Subtitles && !Subtitles->IsPlaying() && !PC->bShowMouseCursor)
-        {Subtitles->PlayStatusLine(MiningText::Get(TEXT("UI.Tutorial.UpgradeReady")),4.f);UpgradeHintLevel=Progression->GetLevel(0);}
+        {
+            const auto* MiningPC=Cast<ABrainMiningPlayerController>(PC);
+            const bool Touch=MiningPC && MiningPC->IsUsingTouchControls();
+            Subtitles->PlayStatusLine(MiningText::Get(Touch?TEXT("UI.Tutorial.UpgradeReadyTouch"):TEXT("UI.Tutorial.UpgradeReady")),4.f);
+            UpgradeHintLevel=Progression->GetLevel(0);
+        }
 
 }
 

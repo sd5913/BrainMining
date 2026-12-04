@@ -58,6 +58,7 @@ void AMiningCollectionField::SpawnDeepField()
             if(auto* Base=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/CollectionPrototype/Materials/M_CollectionStainedEarth")))
             {
                 auto* M=UMaterialInstanceDynamic::Create(Base,Rock);
+                ReagentStains.Add(M);
                 M->SetScalarParameterValue(TEXT("TrailY"),Y+GetActorLocation().Y);
                 Rock->RockMaterial=M; Rock->RockMesh->SetMaterial(0,M);
             }
@@ -208,6 +209,16 @@ void AMiningCollectionField::TickAmbient(float Dt)
     AmbientTime+=Dt;
     TickClues(Dt);
     UpdateAntTrails();
+    if(!ReagentStains.IsEmpty())
+    {
+        const bool Collected=GetGameInstance()->GetSubsystem<UMiningSaveSubsystem>()->WasCollectedThisRun(2);
+        const float Visibility=Collected?FMath::Max(0.f,ReagentVisibility-Dt/2.5f):1.f;
+        if(Visibility!=ReagentVisibility)
+        {
+            for(auto& Material:ReagentStains)Material->SetScalarParameterValue(TEXT("ClueVisibility"),Visibility);
+            ReagentVisibility=Visibility;
+        }
+    }
     for(FCollectionAnt& Ant:Ants) if(Ant.Actor.IsValid())
     {
         const bool ComputerCollected=GetGameInstance()->GetSubsystem<UMiningSaveSubsystem>()->WasCollectedThisRun(1);

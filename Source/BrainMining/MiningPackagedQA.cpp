@@ -1,4 +1,8 @@
 #include "MiningPackagedQA.h"
+#include "MiningTouchPrompts.h"
+#include "StartRoom/MiningWallSign.h"
+#include "Components/WidgetComponent.h"
+#include "MiningLocalizationSubsystem.h"
 #include "BrainMiningPlayerController.h"
 #include "MiningMobileGraphicsSettings.h"
 #include "HAL/IConsoleManager.h"
@@ -171,6 +175,14 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     };
     if(Op==TEXT("start")){if(auto* Opening=First<AMiningOpening>(W))Opening->StartGame();else Ok=false;}
     else if(Op==TEXT("continue")){if(auto* Opening=First<AMiningOpening>(W))Opening->ContinueSavedGame();else Ok=false;}
+    else if (Op == TEXT("prompt_review"))
+    {
+        const FString Key = C->GetStringField(TEXT("entry"));
+        const FText Authored = FText::FromStringTable(TEXT("BrainMining.Game"), Key);
+        Result->SetBoolField(TEXT("touch"), MiningText::UsesTouchPrompts());
+        Result->SetStringField(TEXT("ui_text"), MiningText::Get(*Key).ToString());
+        Result->SetStringField(TEXT("subtitle_text"), MiningText::ResolveTouchSubtitle(Authored).ToString());
+    }
     else if(Op==TEXT("menu_pointer"))
     {
         Ok=false;
@@ -178,7 +190,7 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
         {
             if(It->IsTemplate() || It->GetWorld()!=W || !It->IsInViewport())continue;
             const FString Action=C->GetStringField(TEXT("action")),Phase=C->GetStringField(TEXT("phase"));
-            UButton* Button=Action==TEXT("continue")?It->ContinueButton.Get():(Action==TEXT("start")?It->StartButton.Get():(Action==TEXT("exit")?It->ExitButton.Get():nullptr));
+            UButton* Button=Action==TEXT("continue")?It->ContinueButton.Get():(Action==TEXT("start")?It->StartButton.Get():(Action==TEXT("exit")?It->ExitButton.Get():Action==TEXT("settings")?It->SettingsButton.Get():nullptr));
             auto& Slate=FSlateApplication::Get();
             const FVector2D Point=Button?Button->GetCachedGeometry().LocalToAbsolute(Button->GetCachedGeometry().GetLocalSize()*.5f):It->GetCachedGeometry().LocalToAbsolute(FVector2D(20,20));
             const FVector2D Previous=Slate.GetCursorPos();Slate.SetCursorPos(Point);
@@ -191,6 +203,28 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
             {auto Window=Slate.FindWidgetWindow(It->TakeWidget());if(Window){Slate.ProcessMouseButtonDownEvent(Window->GetNativeWindow(),Event);Ok=true;}}
             else if(Phase==TEXT("up")){Slate.ProcessMouseButtonUpEvent(Event);Ok=true;}
             break;
+        }
+    }
+    else if (Op == TEXT("viewport_tap"))
+    {
+        auto& Slate = FSlateApplication::Get();
+        auto View = W->GetGameViewport()->GetGameViewportWidget();
+        auto Window = View ? Slate.FindWidgetWindow(View.ToSharedRef()) : nullptr;
+        Ok = Window.IsValid();
+        if (Window)
+        {
+            const auto Geometry = View->GetCachedGeometry();
+            const FVector2D P = Geometry.LocalToAbsolute(Geometry.GetLocalSize() * FVector2D(C->GetNumberField(TEXT("x")), C->GetNumberField(TEXT("y"))));
+            const FVector2D Previous = Slate.GetCursorPos();
+            Slate.SetCursorPos(P);
+            const FPointerEvent Move(0, P, Previous, TSet<FKey>(), EKeys::Invalid, 0, FModifierKeysState());
+            const FPointerEvent Down(0, P, P, TSet<FKey>{EKeys::LeftMouseButton}, EKeys::LeftMouseButton, 0, FModifierKeysState());
+            const FPointerEvent Up(0, P, P, TSet<FKey>(), EKeys::LeftMouseButton, 0, FModifierKeysState());
+            Slate.ProcessMouseMoveEvent(Move);
+            FString Phase;
+            C->TryGetStringField(TEXT("phase"),Phase);
+            if (Phase.IsEmpty() || Phase==TEXT("down")) Slate.ProcessMouseButtonDownEvent(Window->GetNativeWindow(), Down);
+            if (Phase.IsEmpty() || Phase==TEXT("up")) Slate.ProcessMouseButtonUpEvent(Up);
         }
     }
     else if(Op==TEXT("slate_pointer"))
@@ -385,6 +419,24 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     }
     else if(Op==TEXT("credits_fixture"))
     {if(auto* Ending=First<AEndingEmergence>(W))Ending->bComplete=true;else Ok=false;}
+    else if (Op == TEXT("flight_sign_view"))
+    {
+        Ok = false;
+        for (TActorIterator<AMiningWallSign> It(W); It; ++It)
+        {
+            if (It->GetDisplayText().ToString() != MiningText::Get(TEXT("UI.World.HoldSpaceToFly")).ToString()) continue;
+            const FVector Center = It->Surface->GetComponentLocation();
+            const double Width = It->Surface->GetDrawSize().X * FMath::Abs(It->Surface->GetComponentScale().Y);
+            Pose(Center + It->Surface->GetForwardVector() * (Width * .84), Center);
+            Ok = true;
+            break;
+        }
+    }
+    else if (Op == TEXT("guide_circle_fixture"))
+    {
+        if (C->GetBoolField(TEXT("complete"))) Save->CompleteMuseumCircleTask();
+        else Save->StartMuseumCircleTask();
+    }
     else if(Op==TEXT("museum_word_fixture"))
     {
         Ok=false;
@@ -631,6 +683,10 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     {
         auto View=W->GetGameViewport()->GetGameViewportWidget();auto Window=View?FSlateApplication::Get().FindWidgetWindow(View.ToSharedRef()):nullptr;
         TArray<TSharedPtr<FJsonValue>> Tags;if(Window)ReadMenuTags(Window.ToSharedRef(),Tags);Result->SetArrayField(TEXT("slate_tags"),Tags);
+        if(auto Focused=FSlateApplication::Get().GetUserFocusedWidget(0))
+            Result->SetStringField(TEXT("focused_tag"),Focused->GetTag().ToString());
+        if(Window)if(auto Scroll=FindVisibleTag(Window.ToSharedRef(),TEXT("GM_Scroll")))
+            Result->SetNumberField(TEXT("gm_scroll_offset"),StaticCastSharedPtr<SScrollBox>(Scroll)->GetScrollOffset());
     }
     if(auto* Mining=Pawn->FindComponentByClass<UMiningComponent>())Result->SetBoolField(TEXT("mining_suspended"),Mining->IsInputSuspended());
     TArray<UStaticMeshComponent*> ToolParts;Pawn->GetComponents(ToolParts);
@@ -650,6 +706,7 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     Result->SetBoolField(TEXT("museum_circle_task_completed"),Save->MuseumCircleTaskCompleted);
     Result->SetNumberField(TEXT("prototypes"),Save->PrototypesFound);Result->SetNumberField(TEXT("copper"),Wallet->GetMineralCount(EMiningMineral::Copper));
     Result->SetNumberField(TEXT("iron"),Wallet->GetMineralCount(EMiningMineral::Iron));Result->SetNumberField(TEXT("upgrade"),Wallet->GetUpgradeLevel(0));
+    if (auto* Progression = Pawn->FindComponentByClass<UMiningProgressionComponent>()) Result->SetBoolField(TEXT("can_upgrade"), Progression->CanUpgradePickaxe());
     Result->SetBoolField(TEXT("has_save"),Save->HasSave());Result->SetArrayField(TEXT("position"),Vec(Pawn->GetActorLocation()));
     Result->SetNumberField(TEXT("collection"),Hall && Hall->Collection?Hall->Collection->UniqueCount():0);
     Result->SetBoolField(TEXT("catalogue_open"),Hall && Hall->Collection && Hall->Collection->bCatalogueOpen);
@@ -681,7 +738,7 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
             Result->SetArrayField(TEXT("catalogue_motion"),Motion);
         }
     }
-    if(auto* MPC=Cast<ABrainMiningPlayerController>(PC);MPC && MPC->MiningGUI){Result->SetNumberField(TEXT("pickup_id"),MPC->MiningGUI->ActivePickupId);Result->SetNumberField(TEXT("pickup_age"),MPC->MiningGUI->PickupAge);Result->SetNumberField(TEXT("pickup_flights"),MPC->MiningGUI->CompletedPickupFlights);}
+    if(auto* MPC=Cast<ABrainMiningPlayerController>(PC);MPC && MPC->MiningGUI){Result->SetNumberField(TEXT("pickup_id"),MPC->MiningGUI->ActivePickupId);Result->SetNumberField(TEXT("pickup_age"),MPC->MiningGUI->PickupAge);Result->SetNumberField(TEXT("pickup_flights"),MPC->MiningGUI->CompletedPickupFlights);Result->SetNumberField(TEXT("pickup_landing_x"),MPC->MiningGUI->LastPickupLandingUV.X);Result->SetNumberField(TEXT("pickup_landing_y"),MPC->MiningGUI->LastPickupLandingUV.Y);}
     TArray<TSharedPtr<FJsonValue>> Areas;
     for(int32 I=0;Hall && I<Hall->Areas.Num();++I)
     {
@@ -758,14 +815,15 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     for(TObjectIterator<UMiningOpeningMenu> It;It;++It)
     {
         if(It->IsTemplate() || It->GetWorld()!=W || !It->IsInViewport())continue;
-        for(UButton* Button:{It->ContinueButton.Get(),It->StartButton.Get(),It->ExitButton.Get()})
+        bool IncludeSettings=false;C->TryGetBoolField(TEXT("include_settings"),IncludeSettings);
+        for(UButton* Button:{It->ContinueButton.Get(),It->StartButton.Get(),IncludeSettings?It->SettingsButton.Get():nullptr,It->ExitButton.Get()})
         {
             if(!Button)continue;
             auto Item=MakeShared<FJsonObject>();Item->SetStringField(TEXT("name"),Button->GetName());
             if(auto* Label=Cast<UTextBlock>(Button->GetContent()))Item->SetStringField(TEXT("text"),Label->GetText().ToString());
             Item->SetBoolField(TEXT("visible"),Button->IsVisible());Item->SetBoolField(TEXT("focused"),Button->HasKeyboardFocus());
             Item->SetBoolField(TEXT("hovered"),Button->IsHovered());Item->SetBoolField(TEXT("pressed"),Button->IsPressed());
-            const auto Transform=Button->GetRenderTransform();
+            const auto Transform=Button->GetContent()->GetRenderTransform();
             Item->SetNumberField(TEXT("angle"),Transform.Angle);Item->SetNumberField(TEXT("shear"),Transform.Shear.X);Item->SetNumberField(TEXT("scale"),Transform.Scale.X);
             const FVector2D Position=Button->GetCachedGeometry().GetAbsolutePosition();
             Item->SetArrayField(TEXT("position"),{MakeShared<FJsonValueNumber>(Position.X),MakeShared<FJsonValueNumber>(Position.Y)});

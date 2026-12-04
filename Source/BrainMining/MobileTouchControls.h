@@ -13,6 +13,7 @@ class SMobileTouchControls : public SLeafWidget
     friend class FMiningMobileEndingTest;
     friend class FWenSiMobileInputTest;
 public:
+    bool IsInteractHeld() const { return InteractPointer != -1; }
     SLATE_BEGIN_ARGS(SMobileTouchControls) {}
         SLATE_ARGUMENT(TWeakObjectPtr<ABrainMiningPlayerController>, OwnerController)
     SLATE_END_ARGS()
@@ -122,7 +123,7 @@ private:
 
     FReply HandlePointerStarted(const FGeometry& MyGeometry, int32 PointerIndex, const FVector2D& LocalPosition);
     FReply HandlePointerMoved(const FGeometry& MyGeometry, int32 PointerIndex, const FVector2D& LocalPosition);
-    FReply HandlePointerEnded(int32 PointerIndex);
+    FReply HandlePointerEnded(int32 PointerIndex, bool bReleasedOverUpgrade=false);
     void ApplyPointerLook(const FVector2D& Delta, const FVector2D& Size, bool bButtonDrag);
     void UpdateJoystick(const FVector2D& LocalPosition, const FVector2D& Size);
     void ReleaseJoystick();

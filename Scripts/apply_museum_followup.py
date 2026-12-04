@@ -45,7 +45,9 @@ for a in actors:
  if label.startswith(('RewardFront_','RewardHeader_','RewardSide_')):
   for c in cs:c.set_material(0,wall)
   report['walls'].append(label)
- if label.startswith(('HopperLeg_','HopperSlope_','CatchTray_','ContactInsulator_','BallContactPedestal','HopperApertureRim','PlugFace_')):
+ if label.startswith(('WallOutlet_','PlugFace_')):
+  for c in cs:c.set_material(0,brass)
+ if label.startswith(('HopperLeg_','HopperSlope_','CatchTray_','ContactInsulator_','BallContactPedestal','HopperApertureRim')):
   for c in cs:c.set_material(0,enamel)
   report['apparatus'].append(label)
  if label.startswith('BalanceBase_'):

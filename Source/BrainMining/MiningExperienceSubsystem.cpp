@@ -1,4 +1,5 @@
 #include "MiningExperienceSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "MiningAchievementSubsystem.h"
 #include "MiningLocalizationSubsystem.h"
 #include "MiningUISounds.h"
@@ -147,6 +148,11 @@ bool UMiningExperienceSubsystem::ToggleMenu()
 
 bool UMiningExperienceSubsystem::ToggleDeveloperMenu()
 {
+    if (bPauseMenu && !bQuitConfirmation)
+    {
+        CloseMenu();
+        return BuildMenu(true, true);
+    }
     if (Menu) { CloseMenu(); return true; }
     if (auto* Hall = AMiningExhibitHall::Find(GetWorld()))
     {
@@ -181,7 +187,7 @@ bool UMiningExperienceSubsystem::DeveloperGrantTool(int32 ToolIndex)
     else
     {
         auto* Drill=Pawn->FindComponentByClass<UMiningComponent>();if(!Drill)return false;
-        Drill->UnlockDrill();Drill->DrillEnergy=Drill->MaxDrillEnergy;MenuError=TEXT("钻机已解锁，按 V 切换");
+        Drill->UnlockDrill();Drill->DrillEnergy=Drill->MaxDrillEnergy;MenuError=MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Touch.DrillGranted")).ToString():TEXT("钻机已解锁，按 V 切换");
     }
     return true;
 }
@@ -205,13 +211,14 @@ bool UMiningExperienceSubsystem::DeveloperUnlockMineral(int32 ItemId)
     return false;
 }
 
-bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
+bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper, bool bFromPause)
 {
     UWorld* World = GetWorld();
     auto* Controller = World ? World->GetFirstPlayerController() : nullptr;
     auto* Viewport = GetGameInstance()->GetGameViewportClient();
-    if (!Controller || !Controller->IsLocalController() || !Viewport || Controller->IsPaused() ||
-        Controller->IsMoveInputIgnored() || Controller->IsLookInputIgnored() || Controller->bShowMouseCursor) return false;
+    if (!Controller || !Controller->IsLocalController() || !Viewport) return false;
+    if (!bFromPause && (Controller->IsPaused() || Controller->IsMoveInputIgnored() ||
+        Controller->IsLookInputIgnored() || Controller->bShowMouseCursor)) return false;
     MenuController = Controller;
     CaptureMenuInput(Controller);
     MenuWorld = World;
@@ -227,11 +234,12 @@ bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
         }
         if (auto* Movement = Pawn->FindComponentByClass<UMiningCharacterMovementComponent>()) Movement->ResetFlightInput();
     }
-    auto Choices = SNew(SVerticalBox);
+    auto Choices = SNew(SScrollBox).Tag(TEXT("GM_Scroll")).ScrollWhenFocusChanges(EScrollWhenFocusChanges::InstantScroll).NavigationDestination(EDescendantScrollDestination::IntoView);
+    TSharedPtr<SButton> FirstAreaButton;
     if (bDeveloper)
     {
         auto* Hall = AMiningExhibitHall::Find(World);
-        Choices->AddSlot().AutoHeight().Padding(0,6)[SNew(STextBlock)
+        Choices->AddSlot().Padding(0,6)[SNew(STextBlock)
             .Text(FText::FromString(TEXT("主流程 · 通路与关卡跳转"))).Font(BrainMiningFonts::Style("Bold",18))];
         const TCHAR* Destinations[]={TEXT("第1段通路 · 硅质岩区"),TEXT("电脑房"),TEXT("第2段通路 · 溶洞岩区"),
             TEXT("盲人通道 → 卡牌房"),TEXT("第3段通路"),TEXT("博物馆")};
@@ -239,52 +247,54 @@ bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
         for(int32 Index=0;Index<AreaCount;++Index)
         {
             const FString Label=Index<UE_ARRAY_COUNT(Destinations)?FString(Destinations[Index]):Hall->Areas[Index].Title.ToString();
-            Choices->AddSlot().AutoHeight().Padding(0,2)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(FMargin(12,7))
+            TSharedPtr<SButton> AreaButton;
+            Choices->AddSlot().Padding(0,2)[SAssignNew(AreaButton,SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(FMargin(12,7))
                 .Tag(FName(*FString::Printf(TEXT("GM_Area_%d"),Index))).IsEnabled(!Hall || Hall->bReady)
                 .OnClicked_Lambda([this,Index](){JumpToDeveloperArea(Index);return FReply::Handled();})
                 [SNew(STextBlock).Text(FText::FromString(TEXT("跳转 · ")+Label)).Font(BrainMiningFonts::Body(18))]];
+            if(Index==0)FirstAreaButton=AreaButton;
         }
-        if(!Hall)Choices->AddSlot().AutoHeight().Padding(0,4)[SNew(STextBlock)
+        if(!Hall)Choices->AddSlot().Padding(0,4)[SNew(STextBlock)
             .Text(FText::FromString(TEXT("选择后返回主流程，恢复已有存档，再跳到指定入口。"))).Font(BrainMiningFonts::Body(14))];
-        Choices->AddSlot().AutoHeight().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
+        Choices->AddSlot().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
             .Tag(TEXT("GM_ToggleUI"))
             .OnClicked_Lambda([this](){CloseMenu();ToggleAllUI();return FReply::Handled();})
             [SNew(STextBlock).Text(FText::FromString(bAllUIHidden?TEXT("恢复全部 UI"):TEXT("隐藏全部 UI（录制模式）"))).Font(BrainMiningFonts::Body(18))]];
         if(Hall)
         {
-            Choices->AddSlot().AutoHeight().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
+            Choices->AddSlot().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
                 .Tag(TEXT("GM_ReturnToStart"))
                 .OnClicked_Lambda([this](){if(auto* H=AMiningExhibitHall::Find(GetWorld()))H->ReturnToLobby();CloseMenu();return FReply::Handled();})
                 [SNew(STextBlock).Text(FText::FromString(TEXT("返回当前通路／关卡起点"))).Font(BrainMiningFonts::Body(18))]];
-            Choices->AddSlot().AutoHeight().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
+            Choices->AddSlot().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
                 .Tag(TEXT("GM_SkipRoom"))
                 .OnClicked_Lambda([this](){if(auto* H=AMiningExhibitHall::Find(GetWorld());H && H->SkipCurrentRoom())CloseMenu();else MenuError=TEXT("当前区域没有可以跳过的房间。");return FReply::Handled();})
                 [SNew(STextBlock).Text(FText::FromString(TEXT("跳过当前玩法房间"))).Font(BrainMiningFonts::Body(18))]];
         }
-        Choices->AddSlot().AutoHeight().Padding(0,10)[SNew(STextBlock).Text(FText::FromString(TEXT("GM · 装备"))).Font(BrainMiningFonts::Style("Bold",18))];
+        Choices->AddSlot().Padding(0,10)[SNew(STextBlock).Text(FText::FromString(TEXT("GM · 装备"))).Font(BrainMiningFonts::Style("Bold",18))];
         const TCHAR* Tools[]={TEXT("升级矿镐一级（最高：钻石大矿镐）"),TEXT("解锁炸弹"),TEXT("解锁钻机")};
         for(int32 Tool=0;Tool<3;++Tool)
-            Choices->AddSlot().AutoHeight().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
+            Choices->AddSlot().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
                 .OnClicked_Lambda([this,Tool](){DeveloperGrantTool(Tool);return FReply::Handled();})
                 [SNew(STextBlock).Text(FText::FromString(Tools[Tool])).Font(BrainMiningFonts::Body(18))]];
-        Choices->AddSlot().AutoHeight().Padding(0,10)[SNew(STextBlock)
+        Choices->AddSlot().Padding(0,10)[SNew(STextBlock)
             .Text(FText::FromString(TEXT("GM · 矿石藏品（直接解锁，不增加矿石）"))).Font(BrainMiningFonts::Style("Bold",18))];
         for(int32 Id=12;Id<=16;++Id)
         {
             const int32 RewardId=Id==16?INDEX_NONE:Id;
-            Choices->AddSlot().AutoHeight().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
+            Choices->AddSlot().Padding(0,3)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(12)
                 .Tag(FName(*FString::Printf(TEXT("GM_UnlockMineral_%d"),RewardId)))
                 .OnClicked_Lambda([this,RewardId](){DeveloperUnlockMineral(RewardId);return FReply::Handled();})
                 [SNew(STextBlock).Text(FText::FromString(Id==16?TEXT("一键解锁四件矿石藏品"):
                     FString::Printf(TEXT("解锁 · %s"),*AMiningCollectible::ItemName(Id)))).Font(BrainMiningFonts::Body(18))]];
         }
         if(Hall && !Hall->bReady)MenuError=TEXT("房间仍在加载，稍后重新打开面板即可跳转。");
-        Choices->AddSlot().AutoHeight().Padding(0,12)[SNew(STextBlock).Text(FText::FromString(TEXT("GM · 收集物附近"))).Font(BrainMiningFonts::Style("Bold",18))];
+        Choices->AddSlot().Padding(0,12)[SNew(STextBlock).Text(FText::FromString(TEXT("GM · 收集物附近"))).Font(BrainMiningFonts::Style("Bold",18))];
         for(int32 Id=0;Id<AMiningCollectible::ItemTypeCount;++Id)
-            if(!AMiningCollectible::IsMineralReward(Id))Choices->AddSlot().AutoHeight().Padding(0,2)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(10)
+            if(!AMiningCollectible::IsMineralReward(Id))Choices->AddSlot().Padding(0,2)[SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).ContentPadding(10)
                 .OnClicked_Lambda([this,Id](){JumpToCollectible(Id);return FReply::Handled();})
                 [SNew(STextBlock).Font(BrainMiningFonts::Body(12)).Text(FText::FromString(AMiningCollectible::ItemName(Id)))]];
-        Choices->AddSlot().AutoHeight().Padding(0, 16, 0, 6)
+        Choices->AddSlot().Padding(0, 16, 0, 6)
             [SNew(STextBlock).Text(FText::FromString(TEXT("独立玩法 · 切换地图并从头测试房间"))).Font(BrainMiningFonts::Style("Bold", 18))];
     }
     const MiningExperiences::FEntry* MenuEntries = MiningExperiences::Entries;
@@ -294,7 +304,7 @@ bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
     {
         const auto& Entry = MenuEntries[Index];
         const bool bAvailable = FPackageName::DoesPackageExist(Entry.Map);
-        Choices->AddSlot().AutoHeight().Padding(0, 3)
+        Choices->AddSlot().Padding(0, 3)
         [SNew(SButton).ButtonStyle(MiningUISounds::DefaultButton()).IsEnabled(bAvailable).ContentPadding(FMargin(18, 9)).OnClicked_Lambda([this, Index, bDeveloper]()
             { if (bDeveloper) OpenDeveloperExperience(Index); else OpenExperience(Index); return FReply::Handled(); })
             [SNew(SVerticalBox)
@@ -312,11 +322,11 @@ bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
                     [SNew(STextBlock).Text(FText::FromString(bDeveloper ? TEXT("开发者 · 房间跳转与玩法测试") : TEXT("BrainMining · 全部玩法"))).Font(BrainMiningFonts::Style("Bold", 26)).ColorAndOpacity(FLinearColor::White)]
                 + SVerticalBox::Slot().AutoHeight().Padding(12,0,12,10)
                     [SNew(STextBlock).Text(FText::FromString(bDeveloper
-                        ? FString::Printf(TEXT("当前地图：%s\n跳转可进入未解锁区域，并补齐开局装备；不会自动通关。\n独立测试会离开当前地图，当前房间进度不保留。Ctrl + F10 / Esc 关闭。"), *UGameplayStatics::GetCurrentLevelName(World))
-                        : FString(TEXT("切换关卡会重开试玩，本轮进度不跨地图保存。\nEsc 关闭并继续当前试玩。"))))
+                        ? FString::Printf(TEXT("当前地图：%s\n跳转可进入未解锁区域，并补齐开局装备；不会自动通关。\n独立测试会离开当前地图，当前房间进度不保留。%s"), *UGameplayStatics::GetCurrentLevelName(World),MiningText::UsesTouchPrompts()?*MiningText::Get(TEXT("UI.Touch.GMClose")).ToString():TEXT("Ctrl + F10 / Esc 关闭。"))
+                        : FString(TEXT("切换关卡会重开试玩，本轮进度不跨地图保存。\n"))+(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Touch.GMClose")).ToString():FString(TEXT("Esc 关闭并继续当前试玩。")))))
                         .Font(BrainMiningFonts::Style("Regular", 15)).ColorAndOpacity(FLinearColor(.75f,.83f,.86f)).AutoWrapText(true)]
                 + SVerticalBox::Slot().FillHeight(1)
-                    [SNew(SScrollBox).Tag(TEXT("GM_Scroll")) + SScrollBox::Slot()[Choices]]
+                    [Choices]
                 + SVerticalBox::Slot().AutoHeight().Padding(0, 6)
                     [SNew(STextBlock).Font(BrainMiningFonts::Body(12)).Text_Lambda([this]() { return FText::FromString(MenuError); })
                         .ColorAndOpacity(FLinearColor(1.f, .55f, .3f)).AutoWrapText(true)]
@@ -326,10 +336,10 @@ bool UMiningExperienceSubsystem::BuildMenu(bool bDeveloper)
                         [SNew(STextBlock).Text(FText::FromString(TEXT("继续当前试玩"))).Font(BrainMiningFonts::Body(18)).ColorAndOpacity(FLinearColor::White)]]]];
     Controller->SetIgnoreMoveInput(true);
     Controller->SetIgnoreLookInput(true);
-    bPausedByMenu = Controller->SetPause(true);
-    Viewport->AddViewportWidgetContent(Menu.ToSharedRef(), 1000);
+    bPausedByMenu = !Controller->IsPaused() && Controller->SetPause(true);
+    Viewport->AddViewportWidgetContent(Menu.ToSharedRef(), bFromPause ? 2500 : 1000);
     FInputModeUIOnly Mode;
-    Mode.SetWidgetToFocus(CloseButton);
+    Mode.SetWidgetToFocus(FirstAreaButton.IsValid() && FirstAreaButton->IsEnabled()?FirstAreaButton:CloseButton);
     Controller->SetInputMode(Mode);
     Controller->bShowMouseCursor = true;
     return true;

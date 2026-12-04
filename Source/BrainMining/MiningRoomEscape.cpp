@@ -134,6 +134,7 @@ void AMiningRoomEscape::StartFlood()
 void AMiningRoomEscape::RetryEscape()
 {
     if(Phase==EMiningEscapePhase::Idle || !Player.IsValid() || !Player->GetPawn())return;
+    if(Player->IsUsingTouchControls())Player->ResetMobileInput();
     const bool FromComputer=bComputerCheckpoint && Phase!=EMiningEscapePhase::Escaped;
     if(bFailureLock){Player->SetIgnoreMoveInput(false);bFailureLock=false;}
     if(auto* Mine=Player->GetPawn()->FindComponentByClass<UMiningComponent>())Mine->CancelMining();

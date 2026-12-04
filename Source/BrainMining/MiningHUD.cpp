@@ -1,4 +1,6 @@
 #include "MiningHUD.h"
+#include "MiningTouchPrompts.h"
+#include "MiningLocalizationSubsystem.h"
 #include "BrainMiningFonts.h"
 #include "MiningCharacterMovementComponent.h"
 #include "BrainMiningCharacter.h"
@@ -90,7 +92,7 @@ void AMiningHUD::DrawHUD()
 		const TCHAR* FlightState = Movement->IsFlightThrustActive() ? TEXT("LIFT") : Movement->JetpackHangRemaining > 0.f ? TEXT("COAST") : Movement->IsFalling() ? TEXT("FALL") : TEXT("GROUND");
 		DrawText(FString::Printf(TEXT("Flight: %s | Vertical %.1f m/s"), FlightState, Movement->Velocity.Z / 100), Accent, 28, Canvas->ClipY - 64, BrainMiningFonts::Asset());
 	}
-	DrawText(bFlightEnabled ? TEXT("WASD Move   Hold SPACE Rise / Release Fall   Hold LMB Mine   R Reset")
+	DrawText(MiningText::UsesTouchPrompts()?MiningText::Get(TEXT("UI.Touch.Controls")).ToString():bFlightEnabled ? TEXT("WASD Move   Hold SPACE Rise / Release Fall   Hold LMB Mine   R Reset")
 		: TEXT("WASD Move   SPACE Jump   Hold LMB Mine   R Reset   F1 Cut preview"), FLinearColor::White, 28, Canvas->ClipY - 38, BrainMiningFonts::Asset(), 1.1f);
 	DeveloperMap->Draw(this, Canvas);
 }

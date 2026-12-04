@@ -84,14 +84,14 @@ namespace WenSiMuseumMechanisms
   Part(TEXT("ButtonWireSocket"),FVector(1500,-453,6),FVector(12,8,8),Cube,Dark);
   // Wall outlet and an inserted plug replace the battery and all polarity markings.
   Part(TEXT("WallOutletFrame"),FVector(1880,641,130),FVector(66,6,84),Cube,Dark);
-  Part(TEXT("WallOutlet"),FVector(1880,637,130),FVector(58,8,76),Cube,Mat(TEXT("MI_Limestone")),TEXT("WenSiWallOutlet"));
+  Part(TEXT("WallOutlet"),FVector(1880,637,130),FVector(58,8,76),Cube,Brass,TEXT("WenSiWallOutlet"));
   for(float X:{1871.f,1889.f})
   {
    Part(TEXT("OutletOpening"),FVector(X,632,137),FVector(4,2,15),Cube,Dark);
    Part(TEXT("PlugProng"),FVector(X,630,137),FVector(4,12,13),Cube,Brass);
   }
   Part(TEXT("WallPlug"),FVector(1880,613,130),FVector(38,34,46),Cube,Dark,TEXT("WenSiWallPlug"));
-  Part(TEXT("PlugFace"),FVector(1880,595,130),FVector(34,3,40),Cube,Blue);
+  Part(TEXT("PlugFace"),FVector(1880,595,130),FVector(34,3,40),Cube,Brass);
   auto Relief=Part(TEXT("PlugCordRelief"),FVector::ZeroVector,FVector::OneVector,Cylinder,Dark);CylinderBetween(Relief,FVector(1880,594,130),FVector(1880,576,130),10.f);
   auto Cable=[&](const TCHAR* Name,const TArray<FVector>& Points,UMaterialInterface* Material,const TCHAR* Role)
   {

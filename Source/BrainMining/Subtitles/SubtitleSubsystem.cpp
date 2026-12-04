@@ -1,4 +1,5 @@
 #include "Subtitles/SubtitleSubsystem.h"
+#include "MiningTouchPrompts.h"
 #include "MiningLocalizationSubsystem.h"
 #include "MiningAudioSettings.h"
 
@@ -144,7 +145,7 @@ void USubtitleSubsystem::StopInteraction(FName Id)
 
 FText USubtitleSubsystem::GetActiveText() const
 {
-    return ActiveSegment && ActiveSegment->Lines.IsValidIndex(LineIndex) ? ActiveSegment->Lines[LineIndex].Text : FText::GetEmpty();
+    return ActiveSegment && ActiveSegment->Lines.IsValidIndex(LineIndex) ? MiningText::ResolveTouchSubtitle(ActiveSegment->Lines[LineIndex].Text) : FText::GetEmpty();
 }
 
 void USubtitleSubsystem::PlayStatusLine(FText Text, float Duration)
@@ -243,6 +244,7 @@ void USubtitleSubsystem::ShowCurrentLine()
 	}
 
 	const FSubtitleLine& Line = ActiveSegment->Lines[LineIndex];
+    const FText DisplayText=GetActiveText();
 	bInLineGap = false;
 	StopLineAudio(ActiveAudio);
 	ActiveGeneratedVoice = nullptr;
@@ -250,12 +252,13 @@ void USubtitleSubsystem::ShowCurrentLine()
 	if (Widget)
 	{
 		Widget->SetVisibility(ESlateVisibility::HitTestInvisible);
-		Widget->SetLine(Line.Text);
+		Widget->SetLine(DisplayText);
 	}
 
-	const FString Text = Line.Text.ToString();
+	const FString Text = DisplayText.ToString();
 	float Duration = SubtitleVoice::TextDuration(Text);
-	USoundBase* Sound = Line.Audio;
+	USoundBase* Sound = Line.Audio && DisplayText.EqualTo(Line.Text)?Line.Audio.Get():nullptr;
+    const bool UseRecordedAudio=Sound!=nullptr;
 	if (!Sound)
 	{
 		auto Clip = SubtitleVoice::Generate(Text, FMath::Rand());
@@ -280,7 +283,7 @@ void USubtitleSubsystem::ShowCurrentLine()
 			ActiveAudio->Play();
 		}
 	}
-	if (Line.Audio)
+	if (UseRecordedAudio)
 	{
 		const float SoundDuration = Line.Audio->GetDuration();
 		if (!Line.Audio->IsLooping() && FMath::IsFinite(SoundDuration) && SoundDuration > 0.05f && SoundDuration < 3600.f)

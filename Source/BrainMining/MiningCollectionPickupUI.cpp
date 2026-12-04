@@ -15,16 +15,33 @@ void UMiningGUIHUDWidget::QueueCollectionPickup(AMiningCollectionField* Field,in
     if(IsValid(Field) && Id>=0 && Id<AMiningCollectible::ItemTypeCount)PickupQueue.Emplace(Field,Id);
 }
 
-void UMiningGUIHUDWidget::TickCollectionPickup(const FGeometry& Geometry,float Dt)
+TSharedRef<SWidget> UMiningGUIHUDWidget::MakeTouchPickupLayer()
 {
-    if(!CollectionShortcut)return;
+    TouchPickupCanvas=WidgetTree->ConstructWidget<UCanvasPanel>();
+    TouchPickupCanvas->SetVisibility(ESlateVisibility::HitTestInvisible);
+    return TouchPickupCanvas->TakeWidget();
+}
+
+void UMiningGUIHUDWidget::TickTouchPickup(const FGeometry& Geometry,FVector2D Target,bool bVisible,float Dt)
+{
+    if(!TouchPickupCanvas)return;
+    TouchPickupCanvas->SetVisibility(bVisible ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+    if(bVisible)TickCollectionPickup(Geometry,Dt,&Target);
+}
+
+void UMiningGUIHUDWidget::TickCollectionPickup(const FGeometry& Geometry,float Dt,const FVector2D* TouchTarget)
+{
+    if(!TouchTarget && (TouchPickupCanvas || !CollectionShortcut))return;
     // Pausing/catalogue inspection suspends the flight; a queued reward is
     // already safely in the inventory, so closing a screen can never lose it.
     if(!GetOwningPlayer() || GetOwningPlayer()->IsPaused())return;
     CollectionArrivalAge+=Dt;
     const float Pulse=CollectionArrivalAge<.65f?FMath::Sin(CollectionArrivalAge/.65f*PI):0.f;
-    CollectionShortcut->SetRenderScale(FVector2D(1+.16f*Pulse));
-    CollectionShortcut->SetColorAndOpacity(FMath::Lerp(FLinearColor(.94f,.95f,.92f),FLinearColor(1,.77f,.25f),Pulse));
+    if(!TouchTarget)
+    {
+        CollectionShortcut->SetRenderScale(FVector2D(1+.16f*Pulse));
+        CollectionShortcut->SetColorAndOpacity(FMath::Lerp(FLinearColor(.94f,.95f,.92f),FLinearColor(1,.77f,.25f),Pulse));
+    }
     if(ActivePickupId==INDEX_NONE)
     {
         while(!PickupQueue.IsEmpty() && !PickupQueue[0].Key.IsValid())PickupQueue.RemoveAt(0);
@@ -33,7 +50,7 @@ void UMiningGUIHUDWidget::TickCollectionPickup(const FGeometry& Geometry,float D
         PickupAge=0;PickupCaptureAge=0;PickupField->BeginPickupPreview(ActivePickupId);
         if(!PickupImage)
         {
-            auto* Root=Cast<UCanvasPanel>(WidgetTree->RootWidget);if(!Root){ActivePickupId=INDEX_NONE;return;}
+            auto* Root=TouchTarget ? TouchPickupCanvas.Get() : Cast<UCanvasPanel>(WidgetTree->RootWidget);if(!Root){PickupField->EndPickupPreview();ActivePickupId=INDEX_NONE;return;}
             PickupImage=WidgetTree->ConstructWidget<UImage>(UImage::StaticClass(),TEXT("CollectionPickupFlight"));
             auto* FlightSlot=Root->AddChildToCanvas(PickupImage);FlightSlot->SetZOrder(90);FlightSlot->SetAlignment(FVector2D(.5));
             PickupLabel=WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(),TEXT("CollectionPickupName"));
@@ -52,8 +69,7 @@ void UMiningGUIHUDWidget::TickCollectionPickup(const FGeometry& Geometry,float D
     if(PickupAge<1.15f && PickupCaptureAge>=1.f/24.f)
     {PickupField->UpdatePickupPreview(PickupAge);PickupCaptureAge=0;}
     const FVector2D Start=Geometry.GetLocalSize()*FVector2D(.5,.43);
-    const auto& Destination=CollectionShortcut->GetCachedGeometry();
-    const FVector2D End=Geometry.AbsoluteToLocal(Destination.LocalToAbsolute(FVector2D(12,14)));
+    const FVector2D End=TouchTarget ? *TouchTarget : Geometry.AbsoluteToLocal(CollectionShortcut->GetCachedGeometry().LocalToAbsolute(FVector2D(12,14)));
     const float Flight=FMath::Clamp((PickupAge-1.15f)/.8f,0.f,1.f);
     const float T=Flight*Flight*(3-2*Flight),S=1-T;
     const FVector2D Control=(Start+End)*.5+FVector2D(-55,-130);
@@ -67,6 +83,7 @@ void UMiningGUIHUDWidget::TickCollectionPickup(const FGeometry& Geometry,float D
     PickupLabel->SetRenderOpacity(Reveal*(1-FMath::Clamp(Flight*4,0.f,1.f)));
     if(Flight>=1)
     {
+        LastPickupLandingUV=FlightSlot->GetPosition()/Geometry.GetLocalSize();
         PickupField->EndPickupPreview();ActivePickupId=INDEX_NONE;CollectionArrivalAge=0;++CompletedPickupFlights;
         PickupImage->SetVisibility(ESlateVisibility::Collapsed);PickupLabel->SetVisibility(ESlateVisibility::Collapsed);
     }

@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import re
+from touch_prompt_icons import encode_icons, decode_icons
 from pathlib import Path
 
 
@@ -30,6 +31,8 @@ def validate(entries):
                 raise ValueError(f"Missing {culture} translation: {key}")
             if placeholders(text) != placeholders(native):
                 raise ValueError(f"Placeholder mismatch: {key}/{culture}")
+            if sorted(re.findall(r"\[\[([a-z_]+)\]\]", text)) != sorted(re.findall(r"\[\[([a-z_]+)\]\]", native)):
+                raise ValueError(f"Touch icon mismatch: {key}/{culture}")
             if key == "WenSi.Statement" and (text.count("{Property}") != 1 or text.count("{Noun}") != 1):
                 raise ValueError(f"Interactive statement requires one property and noun: {culture}")
 
@@ -89,6 +92,8 @@ def parse_po(text):
 
 
 def outputs(entries):
+    entries = {key: {language: encode_icons(value) if language in CULTURES else value
+                     for language, value in translations.items()} for key, translations in entries.items()}
     table = io.StringIO(newline="")
     writer = csv.writer(table, lineterminator="\n")
     writer.writerow(["Key", "SourceString", "Comment"])
@@ -121,10 +126,10 @@ def main():
             namespace, key = translated["msgctxt"].split(",", 1)
             if namespace != NAMESPACE or key not in entries:
                 raise ValueError(f"Unknown translation identity: {translated['msgctxt']}")
-            if translated.get("msgid") != entries[key]["zh-Hans"]:
+            if decode_icons(translated.get("msgid", "")) != entries[key]["zh-Hans"]:
                 raise ValueError(f"Stale source text: {key}")
             if translated.get("msgstr"):
-                entries[key][args.culture] = translated["msgstr"]
+                entries[key][args.culture] = decode_icons(translated["msgstr"])
                 changed.add(owners[key])
     validate(entries)
     validate_references(entries)

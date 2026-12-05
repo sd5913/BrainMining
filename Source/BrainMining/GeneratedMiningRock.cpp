@@ -3,6 +3,7 @@
 #include "MiningBackgroundTasks.h"
 #include "MiningPickaxeGeometry.h"
 #include "MiningTerrainSource.h"
+#include "MiningExternalRegion.h"
 #include "MiningBlastGeometry.h"
 #include "Components/DynamicMeshComponent.h"
 #include "FogChamberComponent.h"
@@ -131,6 +132,16 @@ void AGeneratedMiningRock::SetGeneratedMesh(FDynamicMesh3&& Mesh)
 
 void AGeneratedMiningRock::InitializeForPlay()
 {
+	if (ActorHasTag(TEXT("BM_NeuralDetail")))
+	{
+		for (TActorIterator<AMiningExternalRegion> Region(GetWorld()); Region; ++Region)
+		{
+			if (!Region->ActorHasTag(TEXT("BM_Campaign_MainGame03")) || !IsValid(Region->GeneratedRock)) continue;
+			SharedPickaxeLayers.AddUnique(Region->GeneratedRock.Get());
+			Region->GeneratedRock->SharedPickaxeLayers.AddUnique(this);
+			break;
+		}
+	}
 	bRuntimeInitializationEnabled = CVarMiningLazyRuntimeChunks.GetValueOnGameThread() != 0;
 	ResetRock();
 	if (bChunked && InitialMesh)
@@ -428,6 +439,20 @@ void AGeneratedMiningRock::SetSegmentState(EMiningSegmentState State)
 }
 
 bool AGeneratedMiningRock::MinePickaxe(FTransform WorldFrame, FVector HalfSize, int32 Seed, float Roughness)
+{
+	if (!MinePickaxeLayer(WorldFrame, HalfSize, Seed, Roughness)) return false;
+	for (const auto& WeakLayer : SharedPickaxeLayers)
+	{
+		AGeneratedMiningRock* Layer = WeakLayer.Get();
+		if (!Layer || !Layer->TriangleCount) continue;
+		if (!Layer->bChunked && Layer->RockMesh->Bounds.GetBox().ComputeSquaredDistanceToPoint(WorldFrame.GetLocation()) >
+			FMath::Square(HalfSize.Size() * 1.12)) continue;
+		Layer->MinePickaxeLayer(WorldFrame, HalfSize, Seed, Roughness);
+	}
+	return true;
+}
+
+bool AGeneratedMiningRock::MinePickaxeLayer(const FTransform& WorldFrame, FVector HalfSize, int32 Seed, float Roughness)
 {
     if(ActorHasTag(TEXT("BM_UnmineableBoundary"))){LastStatus=TEXT("房间边界不可挖掘");return false;}
 	if (ActorHasTag(TEXT("BM_BombOnly"))) { LastStatus = TEXT("坚硬岩层：只能用炸弹破坏"); return false; }

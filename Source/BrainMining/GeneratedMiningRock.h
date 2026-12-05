@@ -148,6 +148,9 @@ protected:
 
 private:
     friend class UMiningSaveSubsystem;
+	// The third passage's two sculpted details overlap cores in its cave mesh.
+	TArray<TWeakObjectPtr<AGeneratedMiningRock>> SharedPickaxeLayers;
+	bool MinePickaxeLayer(const FTransform& WorldFrame, FVector HalfSize, int32 Seed, float Roughness);
 	bool bRuntimeInitializationEnabled = false;
 	FBox RuntimeChunkBounds = FBox(ForceInit);
 	UPROPERTY(Transient)

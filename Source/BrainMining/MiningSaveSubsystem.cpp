@@ -60,7 +60,7 @@ namespace
     }
     bool ValidSnapshot(const UMiningSaveGame* Data)
     {
-        return Data && Data->Version>=1 && Data->Version<=6 && Data->Upgrades.Num()==4 && Data->Area>=0 &&
+        return Data && Data->Version>=1 && Data->Version<=7 && Data->Upgrades.Num()==4 && Data->Area>=0 &&
             !Data->PlayerTransform.ContainsNaN() && !Data->ViewRotation.ContainsNaN();
     }
     bool IsLegacyTransientTVMesh(const UMiningSaveGame* Data,const FMiningSavedMesh& Mesh)
@@ -257,7 +257,7 @@ bool UMiningSaveSubsystem::SaveProgressInternal(bool bAsync)
         if(auto* Generated=Cast<AGeneratedMiningRock>(*It);Generated && Generated->bSimplificationPending)return false;
     }
     auto* Data=Cast<UMiningSaveGame>(UGameplayStatics::CreateSaveGameObject(UMiningSaveGame::StaticClass()));
-    Data->Version=6;
+    Data->Version=7;
     auto* Wallet=GetGameInstance()->GetSubsystem<UMiningWalletSubsystem>();
     Data->Area=Hall->ActiveArea;Data->UnlockedArea=Hall->UnlockedArea;Data->CompletedAreas=Hall->GetCompletedAreas();
     if(auto* Achievements=GetGameInstance()->GetSubsystem<UMiningAchievementSubsystem>())
@@ -415,11 +415,20 @@ bool UMiningSaveSubsystem::LoadProgress()
     if(Hall->Collection){Hall->Collection->Inventory=Data->Collection;Hall->Collection->Inventory.SetNumZeroed(AMiningCollectible::ItemTypeCount);}
     Hall->UnlockedArea=FMath::Clamp(Data->UnlockedArea,Data->Area,Hall->Areas.Num()-1);
     Hall->RestoreCompletedAreas(Data->CompletedAreas);
-    for(const auto& Saved:Data->Meshes)
+    for(auto& Saved:Data->Meshes)
     {
         if(IsLegacyTransientTVMesh(Data,Saved))continue;
-        MeshCache.Add(Saved.ActorKey+FString::Printf(TEXT("#%d"),Saved.Chunk),Saved);
         auto* Rock=Rocks.FindRef(Saved.ActorKey);
+        if(Data->Version<7 && Saved.Chunk==INDEX_NONE && Rock->ActorHasTag(TEXT("BM_NeuralDetail")))
+        {
+            // Cutting the old inside-out solid could add faces outside the sculpture.
+            // Retire this previously mined detail, including its cached collision geometry.
+            UE::Geometry::FDynamicMesh3 Empty;
+            Saved.Data.Reset();
+            FMemoryWriter Writer(Saved.Data,true);
+            Empty.Serialize(Writer);
+        }
+        MeshCache.Add(Saved.ActorKey+FString::Printf(TEXT("#%d"),Saved.Chunk),Saved);
         FMemoryReader Reader(Saved.Data,true);UE::Geometry::FDynamicMesh3 Geometry;Geometry.Serialize(Reader);
         if(auto* Generated=Cast<AGeneratedMiningRock>(Rock);Generated && Saved.Chunk!=INDEX_NONE)
         {
@@ -436,6 +445,32 @@ bool UMiningSaveSubsystem::LoadProgress()
         UE_LOG(LogTemp,Display,TEXT("Restored terrain %s cuts=%d saved=%d triangles=%d"),*Rock->GetName(),Rock->SuccessfulCuts,Saved.ActorCuts,Rock->TriangleCount);
     }
     Hall->EnterArea(Data->Area,false);
+    if(Data->Version<7)
+    {
+        // A legacy pawn can be embedded in the detail or its underlying cave core.
+        // Both authored rocks flank the same open aisle, including in an edited save.
+        FVector Aisle=FVector::ZeroVector;
+        int32 SculptureCount=0;
+        bool bEmbedded=false;
+        for(const auto& Pair:Rocks)
+        {
+            auto* Rock=Cast<AGeneratedMiningRock>(Pair.Value);
+            if(!Rock || !Rock->ActorHasTag(TEXT("BM_NeuralDetail")) || !Rock->InitialMesh)continue;
+            const auto& Original=Rock->InitialMesh->GetMeshRef();
+            const auto Bounds=Original.GetBounds();
+            Aisle+=Rock->GetActorTransform().TransformPosition(Bounds.Center());
+            ++SculptureCount;
+            const FVector Local=Rock->GetActorTransform().InverseTransformPosition(Data->PlayerTransform.GetLocation());
+            bEmbedded|=Bounds.Contains(Local) && (Rock->SuccessfulCuts>0 || FMath::Abs(Original.CalculateWindingNumber(Local))>.5);
+        }
+        if(bEmbedded && SculptureCount==2)
+        {
+            Aisle/=SculptureCount;
+            AGeneratedMiningRock::PrepareTerrainAt(GetWorld(),Aisle,1400);
+            if(GetWorld()->FindTeleportSpot(PC->GetPawn(),Aisle,Data->PlayerTransform.Rotator()))
+                Data->PlayerTransform.SetLocation(Aisle);
+        }
+    }
     AGeneratedMiningRock::PrepareTerrainAt(GetWorld(),Data->PlayerTransform.GetLocation(),1400);
     PC->GetPawn()->SetActorTransform(Data->PlayerTransform,false,nullptr,ETeleportType::TeleportPhysics);
     PC->SetControlRotation(Data->ViewRotation);

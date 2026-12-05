@@ -19,7 +19,9 @@ def export_detail(objects, out):
         target = Path(out) / f'NeuralDetail_{number}.obj'
         lines = ['# Existing neural scenery, world Blender metres']
         lines += ['v %.8f %.8f %.8f' % tuple(p) for p in points]
-        lines += ['f %d %d %d' % tuple(v.index+1 for v in f.verts) for f in bm.faces]
+        # Campaign OBJ solids use clockwise faces in Blender world space.
+        assert bm.calc_volume(signed=True) > 0, ob.name
+        lines += ['f %d %d %d' % tuple(v.index+1 for v in reversed(f.verts[:])) for f in bm.faces]
         target.write_text('\n'.join(lines)+'\n', encoding='utf-8')
         records.append({'file':str(target),'triangles':len(bm.faces)})
         bm.free()

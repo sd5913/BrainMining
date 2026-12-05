@@ -30,7 +30,7 @@ You’re inside your own mind. The things you encounter and collect along the wa
 | Edition | Platform | How to play |
 | --- | --- | --- |
 | **Free Steam demo (recommended)** | Windows 64-bit | Choose **Download Demo** on the [WOoOW Steam store page](https://store.steampowered.com/app/5506030/WOoOW/) and launch it from your Steam library to play with Steam achievements. |
-| **Standalone demo 1.7** | Windows 64-bit | [Download the Windows demo ZIP (1.18 GB)](https://media.githubusercontent.com/media/sd5913/BrainMining/main/WOoOW-Demo-1.7-Windows.zip). Extract the entire archive, then double-click `Start Game.cmd`. You can also launch `Windows/WOoOW.exe` directly. Keep the extracted folders together. |
+| **Standalone demo 1.7.1** | Windows 64-bit | [Download the Windows demo ZIP (1.18 GB)](https://media.githubusercontent.com/media/sd5913/BrainMining/main/WOoOW-Demo-1.7.1-Windows.zip). Extract the entire archive, then double-click `Start Game.cmd`. You can also launch `Windows/WOoOW.exe` directly. Keep the extracted folders together. |
 | **TapTap mobile edition** | Android | Open [WOoOW on TapTap](https://www.taptap.cn/app/981986) on an Android phone and follow the installation instructions. The mobile edition uses on-screen touch controls. |
 
 The packaged editions run without the Unreal Editor. Sign in to Steam if you want to earn Steam achievements.

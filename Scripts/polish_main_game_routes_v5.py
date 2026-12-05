@@ -30,6 +30,7 @@ def apply():
         assert unreal.MiningDesignerLibrary.import_campaign_rock(a,str(ROOT/f'Art/MainGame/RoutesV5/TunnelStalagmiteV3/NeuralDetail_{i}.obj'))
         for c in a.get_components_by_class(unreal.DynamicMeshComponent):c.set_material(0,mat)
         assert a.triangle_count>100
+        assert unreal.GeometryScript_MeshQueries.get_mesh_volume_area(a.rock_mesh.get_dynamic_mesh())[1]>0, label
         details.append({'actor':label,'triangles':a.triangle_count})
     return {'lights':len(lights),'intensity':180,'neural_details':details}
 

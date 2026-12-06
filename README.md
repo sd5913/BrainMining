@@ -71,9 +71,11 @@ Both Feishu documents use the same access code: `polyu5913`. If you can’t open
 
 ## Run from source on Windows
 
-Install **Unreal Engine 5.8.2**, Visual Studio 2022 with **Game development with C++**, the MSVC toolchain, a compatible Windows SDK, Git, and Git LFS. Maps, models and other large assets use LFS. The [Unreal project file](BrainMining.uproject) lists the required plugins. The editor expects the engine’s AllToolsets and ModelContextProtocol plugins. Project-specific plugins are included in the repository.
+Install **Unreal Engine 5.8.2**, Visual Studio 2022 with **Game development with C++**, the MSVC toolchain, and a compatible Windows SDK. The [Unreal project file](BrainMining.uproject) lists the required plugins. The editor expects the engine’s AllToolsets and ModelContextProtocol plugins. Project-specific plugins are included in the repository.
 
-Clone the project and fetch the assets from PowerShell:
+**Full project ZIP:** Open the [Google Drive folder for the UE development project](https://drive.google.com/drive/folders/1dfICybhv4WWDr6my3fX7AKSrOeICd5dQ?usp=drive_link) for `BrainMining-UE5.8.2-Development-Project.zip` (20.79 GB download, 24.25 GB extracted). The archive includes the C++ source, maps, plugins, original art, and full Git LFS assets. After extraction, open PowerShell in the `BrainMining` folder containing `BrainMining.uproject` and skip ahead to the build step below.
+
+**Git clone:** For version history and team development, install Git and Git LFS, then run:
 
 ```powershell
 git lfs install

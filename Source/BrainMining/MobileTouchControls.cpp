@@ -103,7 +103,7 @@ FVector2D SMobileTouchControls::GetButtonCenter(EButton Button, const FVector2D&
         return (WalletOrigin + FVector2D(WalletWidth(Wallet) + ButtonOffset, WalletHeight * .5f)) * Scale;
     }
     case EButton::Back: return FVector2D(Right, Upper2);
-    case EButton::Edit: return FVector2D(FarLeft, Upper2);
+    case EButton::Edit: return Size - MiningMobileUI::SwapButtonInset * Scale;
     default: return FVector2D::ZeroVector;
     }
 }
@@ -219,7 +219,7 @@ bool SMobileTouchControls::IsButtonVisible(EButton Button) const
     case EButton::Confirm: return false;
     case EButton::Interact: return !OwnerController->IsPaused() && OwnerController->IsMobileInteractVisible();
     case EButton::ThoughtLeft:
-    case EButton::ThoughtRight: return !OwnerController->IsPaused() && OwnerController->IsMobileThoughtVisible();
+    case EButton::ThoughtRight: return !OwnerController->IsPaused() && OwnerController->HasMobileThought(Button == EButton::ThoughtLeft ? 0 : 1);
     case EButton::Edit: return !OwnerController->IsPaused() && OwnerController->IsMobileEditVisible();
     case EButton::Back: return OwnerController->IsMobileBackVisible();
     default: return false;
@@ -667,19 +667,20 @@ int32 SMobileTouchControls::OnPaint(const FPaintArgs& Args, const FGeometry& All
                 FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(IconSize, FSlateLayoutTransform(Center - IconSize * .5f)), Brush(TEXT("collection")), ESlateDrawEffect::None, Cream());
             }
             const EMiningMineral Types[] = {EMiningMineral::Copper, EMiningMineral::Iron, EMiningMineral::Malachite, EMiningMineral::Diamond};
-            const FLinearColor Colors[] = {FLinearColor::FromSRGBColor(FColor(223,161,117)), FLinearColor::FromSRGBColor(FColor(185,183,173)), Teal(), FLinearColor::FromSRGBColor(FColor(167,212,222))};
+            const FLinearColor Colors[] = {CopperTint, IronTint, Teal(), FLinearColor::FromSRGBColor(FColor(167,212,222))};
             const int32 Count = Wallet->UsesMineralInventory() ? 4 : 1;
             for (int32 Index = 0; Index < Count; ++Index)
             {
                 const FVector2D Offset = Position + FVector2D(12 + 96 * Index, 17) * Scale;
-                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(FVector2D(30 * Scale), FSlateLayoutTransform(Offset)), Brush(Wallet->UsesMineralInventory() ? TEXT("gem") : TEXT("coin")), ESlateDrawEffect::None, Colors[Index]);
+                const FLinearColor Tint = Wallet->UsesMineralInventory() ? Colors[Index] : FLinearColor::FromSRGBColor(FColor(223,161,117));
+                FSlateDrawElement::MakeBox(OutDrawElements, ++CurrentLayer, AllottedGeometry.ToPaintGeometry(FVector2D(30 * Scale), FSlateLayoutTransform(Offset)), Brush(Wallet->UsesMineralInventory() ? TEXT("gem") : TEXT("coin")), ESlateDrawEffect::None, Tint);
                 const FString Amount = FText::AsNumber(Wallet->UsesMineralInventory() ? int64(Wallet->GetMineralCount(Types[Index])) : Wallet->Balance).ToString();
                 DrawText(OutDrawElements, AllottedGeometry, ++CurrentLayer, Amount, Offset + FVector2D(38, 2) * Scale, FMath::Max(10, FMath::RoundToInt(19 * Scale)), Cream());
             }
         }
     }
     const EButton Buttons[] = { EButton::Mine, EButton::Bomb, EButton::Drill, EButton::Jetpack, EButton::Interact,
-        EButton::Primary, EButton::Confirm, EButton::ThoughtLeft, EButton::ThoughtRight, EButton::Back, EButton::Edit };
+        EButton::Primary, EButton::Confirm, EButton::ThoughtLeft, EButton::ThoughtRight, EButton::Back };
     for (const EButton Button : Buttons)
     {
         if (!IsButtonVisible(Button)) continue;

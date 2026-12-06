@@ -30,7 +30,6 @@
 #include "Styling/CoreStyle.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
-#include "Widgets/Input/SCheckBox.h"
 #include "Widgets/Input/SSlider.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -45,6 +44,21 @@
 
 namespace MiningMobileUI
 {
+    const FLinearColor CopperTint = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("E5B061")));
+    const FLinearColor IronTint = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("CD7471")));
+
+    const FSliderStyle* TouchSliderStyle()
+    {
+        static const FSliderStyle Style = [] {
+            FSliderStyle Result = FCoreStyle::Get().GetWidgetStyle<FSliderStyle>("Slider");
+            FSlateBrush Thumb = *Brush(TEXT("plate"));
+            Thumb.ImageSize = FVector2D(32,32);
+            Result.SetNormalThumbImage(Thumb).SetHoveredThumbImage(Thumb).SetDisabledThumbImage(Thumb).SetBarThickness(7.f);
+            return Result;
+        }();
+        return &Style;
+    }
+
     const FSlateBrush* Brush(FName Name)
     {
         static TMap<FName, TSharedPtr<FSlateVectorImageBrush>> Brushes;
@@ -115,6 +129,37 @@ namespace
             .OnClicked_Lambda([Action] { Action(); return FReply::Handled(); })
             [SNew(SBox).WidthOverride(Size).HeightOverride(Size)
                 [SNew(SImage).Image(Brush(Name)).ColorAndOpacity(FSlateColor::UseForeground())]];
+    }
+
+    TSharedRef<SButton> SwapActionButton(float Size, TFunction<void()> Action)
+    {
+        static const FButtonStyle Style = [] {
+            FButtonStyle Result;
+            FSlateBrush Normal = *Brush(TEXT("plate")), Pressed = Normal;
+            Normal.TintColor = Ink().CopyWithNewOpacity(.92f);
+            Pressed.TintColor = Gold().CopyWithNewOpacity(.92f);
+            Result.SetNormal(Normal).SetHovered(Normal).SetPressed(Pressed)
+                .SetNormalForeground(Cream()).SetHoveredForeground(Cream()).SetPressedForeground(Ink())
+                .SetNormalPadding(0).SetPressedPadding(0);
+            MiningUISounds::Apply(Result);
+            return Result;
+        }();
+        const float IconSize = Size * .52f;
+        auto Button = SNew(SButton).Tag(TEXT("edit")).ButtonStyle(&Style)
+            .HAlign(HAlign_Fill).VAlign(VAlign_Fill).ContentPadding(0)
+            .OnClicked_Lambda([Action] { Action(); return FReply::Handled(); })
+            [SNew(SOverlay)
+                + SOverlay::Slot()[SNew(SImage).Image(Brush(TEXT("rim"))).ColorAndOpacity(Cream().CopyWithNewOpacity(.9f))]
+                + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+                    [SNew(SBox).WidthOverride(IconSize).HeightOverride(IconSize)
+                        [SNew(SImage).Image(Brush(TEXT("edit"))).ColorAndOpacity(FSlateColor::UseForeground())]]];
+        Button->SetRenderTransformPivot(FVector2D(.5f, .5f));
+        const TWeakPtr<SButton> WeakButton(Button);
+        Button->SetRenderTransform(TAttribute<TOptional<FSlateRenderTransform>>::CreateLambda([WeakButton]() {
+            const auto Widget = WeakButton.Pin();
+            return TOptional<FSlateRenderTransform>(FSlateRenderTransform(Widget && Widget->IsPressed() ? .94f : 1.f));
+        }));
+        return Button;
     }
 
     enum class EMobileMenuPage : uint8 { Pause, Upgrade, Sound, Controls, Help, Stuck, Quit };
@@ -245,19 +290,32 @@ namespace
                 Rows->AddSlot().AutoHeight()
                     [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Mobile.Sensitivity"))).Font(BrainMiningFonts::Style("Bold", 24)).ColorAndOpacity(Ink())];
                 Rows->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(80)
-                    [SNew(SSlider).Value_Lambda([this]() { return Controller.IsValid() ? (Controller->MobileLookSensitivity - .03f) / .15f : .4f; })
+                    [SNew(SSlider).Style(TouchSliderStyle()).SliderHandleColor(Ink()).Value_Lambda([this]() { return Controller.IsValid() ? (Controller->MobileLookSensitivity - .03f) / .15f : .4f; })
                         .OnValueChanged_Lambda([this](float Value) { if (Controller.IsValid()) { Controller->MobileLookSensitivity = .03f + .15f * Value; bSettingsChanged = true; } })]];
-                Rows->AddSlot().AutoHeight().Padding(0, 12, 0, 12)
-                    [SNew(SCheckBox).Tag(TEXT("MobileComfortMode")).CheckBoxContentUsesAutoWidth(false)
-                        .IsChecked_Lambda([this]() { return Controller.IsValid() && Controller->bMobileComfortMode ? ECheckBoxState::Checked : ECheckBoxState::Unchecked; })
-                        .OnCheckStateChanged_Lambda([this](ECheckBoxState State)
-                        {
-                            if (!Controller.IsValid()) return;
-                            Controller->bMobileComfortMode = State == ECheckBoxState::Checked;
-                            if (auto* Ending = AEndingEmergence::FindForPlayer(Controller.Get()))Ending->bComfortMode = Controller->bMobileComfortMode;
-                            bSettingsChanged = true;
-                        })
-                        [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Mobile.Comfort"))).AutoWrapText(true).Font(BrainMiningFonts::Style("Regular", 22)).ColorAndOpacity(Ink())]];
+                if (auto* Settings = Controller.IsValid() ? Controller->GetGameInstance()->GetSubsystem<UMiningAudioSettings>() : nullptr)
+                {
+                    const TWeakObjectPtr<UMiningAudioSettings> WeakSettings(Settings);
+                    Rows->AddSlot().AutoHeight()
+                        [SNew(SHorizontalBox)
+                            + SHorizontalBox::Slot().FillWidth(1)
+                                [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Settings.FOV")))
+                                    .Font(BrainMiningFonts::Style("Bold", 24)).ColorAndOpacity(Ink())]
+                            + SHorizontalBox::Slot().AutoWidth()
+                                [SNew(STextBlock).Text_Lambda([WeakSettings]()
+                                {
+                                    if (!WeakSettings.IsValid()) return FText::GetEmpty();
+                                    return FText::Format(INVTEXT("{0}°"), FText::AsNumber(FMath::RoundToInt(WeakSettings->GetFieldOfView())));
+                                }).Font(BrainMiningFonts::Style("Bold", 24)).ColorAndOpacity(Ink())]];
+                    Rows->AddSlot().AutoHeight()[SNew(SBox).HeightOverride(80)
+                        [SNew(SSlider).Style(TouchSliderStyle()).SliderHandleColor(Ink()).Tag(TEXT("MobileFOV")).MinValue(80.f).MaxValue(115.f).StepSize(1.f)
+                            .Value_Lambda([WeakSettings]() { return WeakSettings.IsValid() ? WeakSettings->GetFieldOfView() : 100.f; })
+                            .OnValueChanged_Lambda([this, WeakSettings](float Value)
+                            {
+                                if (!WeakSettings.IsValid()) return;
+                                WeakSettings->SetFieldOfView(FMath::RoundToFloat(Value));
+                                bSettingsChanged = true;
+                            })]];
+                }
                 auto* Graphics = Controller.IsValid() ? Controller->GetGameInstance()->GetSubsystem<UMiningMobileGraphicsSettings>() : nullptr;
                 if (Graphics)
                 {
@@ -334,7 +392,7 @@ namespace
                     for (const auto& Cost : UMiningPickaxeSettings::ResolveLevel(Level + 1).MaterialCosts)
                     {
                         const int32 Owned = Wallet->GetMineralCount(Cost.Mineral);
-                        const FLinearColor Colors[] = {Gold(), FLinearColor(.45f, .45f, .4f), Teal(), FLinearColor(.4f, .7f, .8f)};
+                        const FLinearColor Colors[] = {CopperTint, IronTint, Teal(), FLinearColor(.4f, .7f, .8f)};
                         const int32 Index = Cost.Mineral == EMiningMineral::Copper ? 0 : Cost.Mineral == EMiningMineral::Iron ? 1 : Cost.Mineral == EMiningMineral::Malachite ? 2 : 3;
                         Rows->AddSlot().AutoHeight().Padding(0, 12)
                             [SNew(SHorizontalBox) + SHorizontalBox::Slot().AutoWidth()[Glyph(TEXT("gem"), 42, Colors[Index])]
@@ -368,7 +426,7 @@ namespace
                 Rows->AddSlot().AutoHeight().Padding(0, 6)
                     [SNew(SBox).HeightOverride(60)[SNew(SHorizontalBox)
                         + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 24, 0)[Glyph(Names[Channel], 36, Ink())]
-                        + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SSlider)
+                        + SHorizontalBox::Slot().FillWidth(1).VAlign(VAlign_Center)[SNew(SSlider).Style(TouchSliderStyle()).SliderHandleColor(Ink())
                             .Value_Lambda([WeakSettings, Channel]() { return WeakSettings.IsValid() ? WeakSettings->GetVolume(Channel) : 0.f; })
                             .OnValueChanged_Lambda([this, WeakSettings, Channel](float Value) { if (WeakSettings.IsValid()) { WeakSettings->SetVolume(Channel, Value); bSettingsChanged = true; } })]]];
             if (auto* Haptics = UMiningHapticsSubsystem::Find(Controller.Get()))
@@ -425,6 +483,19 @@ TSharedRef<SWidget> MiningMobileUI::MakeToolbar(ABrainMiningPlayerController* Co
         [Controls]];
     Controls->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(48,106,0,0))
         [MakeTaskGuide(Controller)];
+    // The toolbar sits above both museum thought bubbles, including their interactive word widgets.
+    constexpr float SwapSize = 104.f;
+    Controls->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom)
+        .Padding(FMargin(0,0,SwapButtonInset.X-SwapSize/2,SwapButtonInset.Y-SwapSize/2))
+        [SNew(SBox).WidthOverride(SwapSize).HeightOverride(SwapSize)
+            .Visibility_Lambda([Player]()
+            {
+                if (!Player.IsValid() || Player->IsPaused() || Player->IsAudioSettingsOpen() || !Player->IsMobileEditVisible())
+                    return EVisibility::Collapsed;
+                const auto* Menu = Player->GetGameInstance()->GetSubsystem<UMiningExperienceSubsystem>();
+                return Menu && Menu->IsMenuOpen() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+            })
+            [SwapActionButton(SwapSize, [Player]() { if (Player.IsValid()) Player->HandleMobileEdit(); })]];
     Controls->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(0,32,48,0))
         [SNew(SHorizontalBox).Visibility_Lambda([Player]()
         {

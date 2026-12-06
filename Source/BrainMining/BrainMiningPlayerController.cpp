@@ -518,6 +518,16 @@ bool ABrainMiningPlayerController::IsMobileThoughtVisible() const
 	return false;
 }
 
+bool ABrainMiningPlayerController::HasMobileThought(int32 SlotIndex) const
+{
+    if (SlotIndex != 0 && SlotIndex != 1) return false;
+    for (TActorIterator<AWenSiMirrorPuzzle> It(GetWorld()); It; ++It)
+        if (It->bAreaActive) return !It->IsSwapping() && It->Thoughts[SlotIndex].IsValid();
+    for (TActorIterator<AWenSiPuzzle> It(GetWorld()); It; ++It)
+        if (It->bAreaActive) return It->Thoughts[SlotIndex].IsValid();
+    return false;
+}
+
 bool ABrainMiningPlayerController::IsMobileMapVisible() const
 {
 	const AMiningExhibitHall* Hall = AMiningExhibitHall::Find(GetWorld());
@@ -829,7 +839,7 @@ void ABrainMiningPlayerController::ToggleAudioSettings()
                 +SHorizontalBox::Slot().FillWidth(.42f).VAlign(VAlign_Center).Padding(0,0,22,0)
                     [SNew(STextBlock).Text(MiningText::Get(Label)).Justification(ETextJustify::Right).Font(BrainMiningFonts::Body(18)).ColorAndOpacity(MiningMenuStyle::Cream)]
                 +SHorizontalBox::Slot().FillWidth(.46f).VAlign(VAlign_Center).Padding(20,0)
-                    [SAssignNew(Slider,SSlider).Style(MiningMenuStyle::Slider()).Value(Value).OnValueChanged(Changed)]
+                    [SAssignNew(Slider,SSlider).Style(IsUsingTouchControls() ? MiningMobileUI::TouchSliderStyle() : MiningMenuStyle::Slider()).Value(Value).OnValueChanged(Changed)]
                 +SHorizontalBox::Slot().FillWidth(.12f).VAlign(VAlign_Center)
                     [SNew(STextBlock).Text(Readout).Font(BrainMiningFonts::Body(15)).ColorAndOpacity(MiningMenuStyle::Gold)]]];
         if(!FirstSlider)FirstSlider=Slider;

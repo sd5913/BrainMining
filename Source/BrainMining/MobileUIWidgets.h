@@ -5,9 +5,14 @@
 class ABrainMiningPlayerController;
 struct FSlateBrush;
 class SWidget;
+struct FSliderStyle;
 
 namespace MiningMobileUI
 {
+    extern const FLinearColor CopperTint;
+    extern const FLinearColor IronTint;
+    inline const FVector2D SwapButtonInset(462,440);
+    const FSliderStyle* TouchSliderStyle();
     const FSlateBrush* Brush(FName Name);
     FLinearColor Ink();
     FLinearColor Cream();

@@ -10,6 +10,7 @@ class BRAINMINING_API UEndingCreditsWidget : public UUserWidget
 {
     GENERATED_BODY()
 public:
+    bool IsPromptRevealed() const { return Elapsed >= PromptDelay; }
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Credits", meta=(ClampMin="0")) float BlackFadeSeconds=1.4f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Credits", meta=(ClampMin="0")) float TextFadeSeconds=1.6f;
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Credits", meta=(ClampMin="0")) float PromptDelay=4.5f;

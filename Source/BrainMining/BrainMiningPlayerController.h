@@ -60,12 +60,12 @@ public:
     void ResetMobileInput();
     bool IsMobileInteractHeld() const;
     UPROPERTY(Config, EditAnywhere, Category="Input|Touch Controls") float MobileLookSensitivity = .09f;
-    UPROPERTY(Config, EditAnywhere, Category="Input|Touch Controls") bool bMobileComfortMode = true;
     bool IsMobileActionVisible() const;
     bool IsMobileInteractVisible() const;
     bool IsMobileConfirmVisible() const;
     bool IsMobileResetVisible() const;
     bool IsMobileThoughtVisible() const;
+    bool HasMobileThought(int32 SlotIndex) const;
     bool IsMobileMapVisible() const;
     bool IsMobileCatalogueVisible() const;
     bool IsMobileBackVisible() const;

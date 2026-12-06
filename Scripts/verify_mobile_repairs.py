@@ -110,13 +110,15 @@ def main():
         device.command('film_fixture')
         state = wait_state(device, lambda state: state.get('ending_shot') == 9, seconds=180)
         assert state['ending_comfort']
+        device.command('key', key='C', down=True)
+        time.sleep(.3)
+        device.command('key', key='C', down=False)
+        assert device.command('state')['ending_comfort']
         assert not state['camera_constrain_aspect']
         device.command('pause')
         click_tag(device, 'sliders')
-        device.capture('comfort-settings')
-        click_tag(device, 'MobileComfortMode')
-        assert not device.command('state')['ending_comfort']
-        click_tag(device, 'MobileComfortMode')
+        device.command('slate_focus', tag='MobileFOV')
+        device.capture('camera-settings')
         assert device.command('state')['ending_comfort']
         device.command('pause')
         report['ending'] = []

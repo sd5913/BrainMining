@@ -601,7 +601,6 @@ void UMiningPackagedQA::Execute(const TSharedPtr<FJsonObject>& C)
     if(auto* TouchController=Cast<ABrainMiningPlayerController>(PC))
     {
         Result->SetNumberField(TEXT("mobile_look_sensitivity"),TouchController->MobileLookSensitivity);
-        Result->SetBoolField(TEXT("mobile_comfort_preference"),TouchController->bMobileComfortMode);
     }
     if(auto* Camera=PC->PlayerCameraManager.Get())
     {

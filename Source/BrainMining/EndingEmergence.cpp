@@ -53,6 +53,12 @@
 
 namespace Ending
 {
+    bool UsesFixedComfortCamera(const APlayerController* Player)
+    {
+        const auto* PC = Cast<ABrainMiningPlayerController>(Player);
+        return PLATFORM_ANDROID || (PC && PC->IsUsingTouchControls());
+    }
+
     void TravelHintOnce(AEndingEmergence* Director, FName Id, const FText& Text)
     {
         if(Director->ActorHasTag(Id))return;
@@ -1006,9 +1012,9 @@ bool AEndingEmergence::Initialize()
     if(!Player||!Player->GetPawn()||!Player->InputComponent||Gates.Num()!=1||Sets.Num()!=5||NeuronPositions.Num()!=Ending::NeuronCount||VesselPath.Num()<2)return false;
     Mining=Player->GetPawn()->FindComponentByClass<UMiningComponent>();
     if(!Mining)return false;
+    if(Ending::UsesFixedComfortCamera(Player))bComfortMode=true;
     if(auto* PC=Cast<ABrainMiningPlayerController>(Player))
     {
-        if(PC->IsUsingTouchControls())bComfortMode=PC->bMobileComfortMode;
         PC->SetMiningGUIEnabled(false);
         if(PC->InteractionHUD)PC->InteractionHUD->SetVisibility(ESlateVisibility::Collapsed);
     }
@@ -2016,7 +2022,7 @@ void AEndingEmergence::Tick(float Dt)
     // Warm resources in the opening cell. Cross-scale jumps use only the live
     // 3D camera; an arrival never displays a static scene-capture image.
     if(!bScaleWarmupComplete&&Age>1.5f)WarmStreetRendering();
-    if(Player->WasInputKeyJustPressed(EKeys::C))bComfortMode=!bComfortMode;
+    if(Player->WasInputKeyJustPressed(EKeys::C) && !Ending::UsesFixedComfortCamera(Player))bComfortMode=!bComfortMode;
     if(Shot<0&&Player->WasInputKeyJustPressed(EKeys::P)){PreviewFilm();return;}
     if(Shot<0)
     {

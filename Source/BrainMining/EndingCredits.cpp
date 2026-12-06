@@ -6,6 +6,10 @@
 #include "Widgets/Text/SRichTextBlock.h"
 #include "Styling/SlateStyle.h"
 #include "BrainMiningFonts.h"
+#include "MiningLocalizationSubsystem.h"
+#include "MobileUIWidgets.h"
+#include "Widgets/Input/SButton.h"
+#include "Widgets/Images/SImage.h"
 #include "Engine/Font.h"
 #include "UObject/StrongObjectPtr.h"
 #include "MiningCollection.h"
@@ -65,7 +69,9 @@ bool EndingCreditsInput::Handle(APlayerController* Player,const FKey& Key)
 void AEndingEmergence::UpdateCredits()
 {
     if(!Player || !GEngine || !GEngine->GameViewport)return;
-    const bool NeedFocus=!Credits.IsValid() || Credits->GetVisibility()!=EVisibility::Visible;
+    const bool NeedFocus=!Credits.IsValid() || !Credits->GetVisibility().IsVisible();
+    const auto* Controller=Cast<ABrainMiningPlayerController>(Player);
+    const bool Touch=Controller && Controller->IsUsingTouchControls();
     if(!Credits.IsValid())
     {
         if(auto* Saves=GetGameInstance()->GetSubsystem<UMiningSaveSubsystem>())Saves->MarkCampaignComplete();
@@ -86,18 +92,45 @@ void AEndingEmergence::UpdateCredits()
         const auto Class=LoadClass<UEndingCreditsWidget>(nullptr,TEXT("/Game/EndingEmergence/UI/WBP_EndingCredits.WBP_EndingCredits_C"));
         if(!Class){UE_LOG(LogTemp,Error,TEXT("Missing editable ending credits widget"));return;}
         CreditsWidget=CreateWidget<UEndingCreditsWidget>(Player,Class);
-        if(const auto* Mobile=Cast<ABrainMiningPlayerController>(Player);Mobile && Mobile->IsUsingTouchControls())
-            if(auto* Prompt=CreditsWidget->GetWidgetFromName(TEXT("Prompt")))Prompt->SetVisibility(ESlateVisibility::Collapsed);
         CreditsWidget->SetVisibility(ESlateVisibility::HitTestInvisible);
         Credits=CreditsWidget->TakeWidget();
+        if(Touch)
+        {
+            if(auto* Prompt=CreditsWidget->GetWidgetFromName(TEXT("Prompt")))Prompt->SetVisibility(ESlateVisibility::Collapsed);
+            const TWeakObjectPtr<UEndingCreditsWidget> Timing(CreditsWidget);
+            const TWeakObjectPtr<APlayerController> LocalPlayer(Player);
+            const TWeakObjectPtr<AEndingEmergence> Ending(this);
+            const TSharedRef<SWidget> Card=Credits.ToSharedRef();
+            Credits=SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+                + SOverlay::Slot()[Card]
+                + SOverlay::Slot()[SNew(SScaleBox).Visibility(EVisibility::SelfHitTestInvisible).Stretch(EStretch::ScaleToFit)
+                    [SNew(SBox).Visibility(EVisibility::SelfHitTestInvisible).WidthOverride(1600).HeightOverride(900)
+                        [SNew(SOverlay).Visibility(EVisibility::SelfHitTestInvisible)
+                            + SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Bottom).Padding(0,0,0,24)
+                            [SNew(SButton).Tag(TEXT("EndingTouchCollection")).ButtonStyle(FCoreStyle::Get(),"NoBorder")
+                                .ContentPadding(FMargin(22,12))
+                                .Visibility_Lambda([Timing]() { return Timing.IsValid() && Timing->IsPromptRevealed() ? EVisibility::Visible : EVisibility::Hidden; })
+                                .OnClicked_Lambda([LocalPlayer,Ending]() {
+                                    EndingCreditsInput::Handle(LocalPlayer.Get(),EKeys::C);
+                                    // Opening the catalogue pauses the world before the next credits tick.
+                                    if(Ending.IsValid()) Ending->UpdateCredits();
+                                    return FReply::Handled();
+                                })
+                                [SNew(SHorizontalBox)
+                                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0,0,12,0)
+                                    [SNew(SBox).WidthOverride(42).HeightOverride(42)[SNew(SImage).Image(MiningMobileUI::Brush(TEXT("collection")))]]
+                                    + SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+                                    [SNew(STextBlock).Text(MiningText::Get(TEXT("UI.Pause.Collection"))).Font(BrainMiningFonts::Style("Bold",28)).ColorAndOpacity(FLinearColor::White)]]]]]];
+        }
         GEngine->GameViewport->AddViewportWidgetContent(Credits.ToSharedRef(),90);
     }
     const bool Open=EndingCatalogue && EndingCatalogue->bCatalogueOpen;
-    Credits->SetVisibility(Open?EVisibility::Hidden:EVisibility::Visible);
+    Credits->SetVisibility(Open?EVisibility::Hidden:(Touch?EVisibility::SelfHitTestInvisible:EVisibility::Visible));
     if(!Open && NeedFocus)
     {
         Player->bShowMouseCursor=false;
-        FInputModeGameOnly Mode;Mode.SetConsumeCaptureMouseDown(false);Player->SetInputMode(Mode);
+        if(Touch) Player->SetInputMode(FInputModeGameAndUI());
+        else { FInputModeGameOnly Mode;Mode.SetConsumeCaptureMouseDown(false);Player->SetInputMode(Mode); }
     }
 }
 void AEndingEmergence::RemoveCredits()

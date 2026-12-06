@@ -35,6 +35,7 @@
 #include "Async/Async.h"
 #include "SaveGameSystem.h"
 #include "PlatformFeatures.h"
+#include "UObject/StrongObjectPtr.h"
 
 namespace
 {
@@ -329,6 +330,16 @@ bool UMiningSaveSubsystem::LoadProgress()
     TMap<FString,ADiggableRock*> Rocks;
     for(TActorIterator<ADiggableRock> It(GetWorld());It;++It)Rocks.Add(RockKey(*It),*It);
     UMiningSaveGame* Data=nullptr;
+    TStrongObjectPtr<UMiningSaveGame> Partial;
+    const auto MissingTerrain=[&Rocks](const UMiningSaveGame* Snapshot,const FMiningSavedMesh& Mesh)
+    {
+        if(IsLegacyTransientTVMesh(Snapshot,Mesh))return false;
+        auto* Rock=Rocks.FindRef(Mesh.ActorKey);
+        if(!Rock)return true;
+        if(Mesh.Chunk==INDEX_NONE)return false;
+        auto* Generated=Cast<AGeneratedMiningRock>(Rock);
+        return !Generated || !Generated->Chunks.IsValidIndex(Mesh.Chunk);
+    };
     // Validate references before changing live state, including recovery candidates.
     for(const FString& Slot:RecoverySlots())
     {
@@ -337,8 +348,8 @@ bool UMiningSaveSubsystem::LoadProgress()
         if(!ValidSnapshot(Candidate) || !Hall->Areas.IsValidIndex(Candidate->Area))continue;
         // The two runtime escape walls formerly used UObject sequence numbers.
         // Recover those old keys only when class and full local bounds identify
-        // exactly one known wall; never discard an arbitrary missing terrain edit.
-        if(Candidate->Version<=5)for(const auto& Saved:Candidate->Meshes)
+        // exactly one known wall. Keep remaps local to this candidate.
+        if(Candidate->Version<=5)for(auto& Saved:Candidate->Meshes)
         {
             if(Rocks.Contains(Saved.ActorKey) || Saved.Chunk!=INDEX_NONE ||
                 (!Saved.ActorKey.Contains(TEXT(":DiggableRock_")) && !Saved.ActorKey.Contains(TEXT(":GeneratedMiningRock_"))))continue;
@@ -353,17 +364,23 @@ bool UMiningSaveSubsystem::LoadProgress()
                     if((B.Min-Bounds.Min).Length()<2 && (B.Max-Bounds.Max).Length()<2){Match=*It;++Matches;}
                 });
             }
-            if(Matches==1){Rocks.Add(Saved.ActorKey,Match);UE_LOG(LogTemp,Display,TEXT("Migrated runtime terrain %s to %s"),*Saved.ActorKey,*RockKey(Match));}
+            if(Matches==1){UE_LOG(LogTemp,Display,TEXT("Migrated runtime terrain %s to %s"),*Saved.ActorKey,*RockKey(Match));Saved.ActorKey=RockKey(Match);}
         }
-        bool Valid=true;
-        for(const auto& Saved:Candidate->Meshes)
+        if(!Candidate->Meshes.ContainsByPredicate([&](const FMiningSavedMesh& Mesh){return MissingTerrain(Candidate,Mesh);}))
         {
-            if(IsLegacyTransientTVMesh(Candidate,Saved))continue;
-            auto* Rock=Rocks.FindRef(Saved.ActorKey);if(!Rock){UE_LOG(LogTemp,Warning,TEXT("Save reference missing: %s"),*Saved.ActorKey);Valid=false;break;}
-            if(Saved.Chunk!=INDEX_NONE)
-            {auto* Generated=Cast<AGeneratedMiningRock>(Rock);if(!Generated || !Generated->Chunks.IsValidIndex(Saved.Chunk)){Valid=false;break;}}
+            if(Partial.IsValid())Partial->Meshes.Empty();
+            Data=Candidate;
+            break;
         }
-        if(Valid){Data=Candidate;break;}
+        if(!Partial.IsValid())Partial.Reset(Candidate);
+        else Candidate->Meshes.Empty(); // Release discarded geometry before loading another slot.
+    }
+    const bool bRecoverTerrain=!Data && Partial.IsValid();
+    if(bRecoverTerrain)
+    {
+        Data=Partial.Get();
+        const int32 Skipped=Data->Meshes.RemoveAll([&](const FMiningSavedMesh& Mesh){return MissingTerrain(Data,Mesh);});
+        UE_LOG(LogTemp,Warning,TEXT("Recovered progress in area %d: skipped %d unavailable terrain edits, retained %d"),Data->Area,Skipped,Data->Meshes.Num());
     }
     if(!Data)return false;
     if(Data->Version<6)
@@ -445,7 +462,14 @@ bool UMiningSaveSubsystem::LoadProgress()
         UE_LOG(LogTemp,Display,TEXT("Restored terrain %s cuts=%d saved=%d triangles=%d"),*Rock->GetName(),Rock->SuccessfulCuts,Saved.ActorCuts,Rock->TriangleCount);
     }
     Hall->EnterArea(Data->Area,false);
-    if(Data->Version<7)
+    if(bRecoverTerrain && Data->Checkpoint==0)
+    {
+        // A discarded excavation may have contained the pawn. Use the campaign
+        // entrance; scripted checkpoints already captured their own resume pose.
+        Data->PlayerTransform=Hall->Areas[Data->Area].Entry;
+        Data->ViewRotation=Data->PlayerTransform.Rotator();
+    }
+    else if(Data->Version<7)
     {
         // A legacy pawn can be embedded in the detail or its underlying cave core.
         // Both authored rocks flank the same open aisle, including in an edited save.
